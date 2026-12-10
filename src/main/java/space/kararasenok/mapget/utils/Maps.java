@@ -260,7 +260,17 @@ public class Maps {
         return tiles;
     }
 
-    private int[] parseGridSize(List<String> params) {
+    public static java.util.List<String> parseParams(String params) {
+        return params == null || params.isBlank()
+                ? new ArrayList<>()
+                : new ArrayList<>(Arrays.asList(params.split(" ")));
+    }
+
+    public static boolean isCrop(List<String> params) {
+        return params.stream().anyMatch("crop:true"::equals);
+    }
+
+    public static int[] parseGridSize(List<String> params) {
         for (String param : params) {
             if (!param.startsWith("size:")) continue;
             String[] dimensions = param.substring(5).split("x", -1);
@@ -275,7 +285,7 @@ public class Maps {
         return new int[]{1, 1};
     }
 
-    private int parseTileIndex(List<String> params) {
+    public static int parseTileIndex(List<String> params) {
         for (String param : params) {
             if (!param.startsWith("tile:")) continue;
             try {
@@ -549,6 +559,30 @@ public class Maps {
             logger.error("Database error in getMapData: {}", e.getMessage());
         }
         return null;
+    }
+
+    /**
+     * Returns all maps created by the player, ordered so that tiles of the same
+     * grid (identical url, size and crop params) end up next to each other.
+     */
+    public java.util.List<MapEntry> getAllMapsForPlayer(Player player) {
+        String uuid = player.getUniqueId().toString();
+        java.util.List<MapEntry> result = new ArrayList<>();
+
+        try (PreparedStatement pstmt = conn.prepareStatement(
+                "SELECT * FROM maps WHERE creator = ? ORDER BY url, params, map_id")) {
+            pstmt.setString(1, uuid);
+
+            try (ResultSet rs = pstmt.executeQuery()) {
+                while (rs.next()) {
+                    result.add(new MapEntry(rs.getString("creator"), rs.getInt("map_id"), rs.getString("url"), rs.getString("local_path"), rs.getString("hash"), rs.getString("params")));
+                }
+            }
+        } catch (SQLException e) {
+            logger.error("Database error in getAllMapsForPlayer: {}", e.getMessage());
+        }
+
+        return result;
     }
 
     private String getImgHash(BufferedImage image) {
