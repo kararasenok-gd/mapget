@@ -78,41 +78,59 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Generate Changelog
+      - name: Extract Changelog from CHANGELOG.md
         id: changelog
+        env:
+          VERSION: ${{ needs.check.outputs.version }}
+          REPO_URL: https://github.com/${{ github.repository }}
         run: |
-          VERSION="${{ needs.check.outputs.version }}"
-          REPO_URL="https://github.com/${{ github.repository }}"
-
-          if echo "$VERSION" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+$'; then
-            PREV_TAG=$(git tag --list 'v*' --sort=-version:refname \
-              | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' \
-              | head -n 1 || true)
-          else
-            PREV_TAG=$(git describe --tags --abbrev=0 2>/dev/null || echo "")
-          fi
-
-          echo "Current version: v$VERSION"
-          echo "Previous tag: ${PREV_TAG:-none}"
-
           echo "## Changes for v$VERSION" > changelog_body.md
           echo "" >> changelog_body.md
 
-          if [ -z "$PREV_TAG" ]; then
-            RANGE="HEAD"
-          else
-            RANGE="$PREV_TAG..HEAD"
+          # Try to extract the section for this version from CHANGELOG.md.
+          # Matches "## [1.2.3]" and "## [1.2.3] — 2026-08-11" style headings.
+          if [ -f CHANGELOG.md ] && grep -qE "^## \[?v?${VERSION}\]?" CHANGELOG.md; then
+            awk -v ver="$VERSION" '
+              $0 ~ "^## \\[?v?" ver "\\]?" { found=1; next }
+              /^## / && found { exit }
+              found { print }
+            ' CHANGELOG.md | sed '/./,$!d' >> changelog_body.md
           fi
 
-          git log --reverse $RANGE --pretty=format:"%h|%H|%s" | while IFS='|' read -r short_hash long_hash subject; do
-            if echo "$subject" | grep -qE '^(feat|fix|refactor|perf|style|test|build|ci)(\(.*\))?:'; then
-              formatted_subject=$(echo "$subject" | sed -E 's/^([a-z]+(\(.*\))?:)/**\1**/')
-              echo "- [\`$short_hash\`]($REPO_URL/commit/$long_hash) $formatted_subject" >> changelog_body.md
-            fi
-          done
-
+          # Fallback: if nothing was extracted, generate the list from commit history.
           if [ $(wc -l < changelog_body.md) -le 2 ]; then
-            echo "- Minor improvements and bug fixes." >> changelog_body.md
+            if echo "$VERSION" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+              PREV_TAG=$(git tag --list 'v*' --sort=-version:refname \
+                | grep -E "^v[0-9]+\.[0-9]+\.[0-9]+$" \
+                | grep -vx "v$VERSION" \
+                | head -n 1 || true)
+            else
+              PREV_TAG=$(git describe --tags --abbrev=0 2>/dev/null || echo "")
+            fi
+
+            echo "Previous tag: ${PREV_TAG:-none}"
+
+            if [ -z "$PREV_TAG" ]; then
+              RANGE="HEAD"
+            else
+              RANGE="$PREV_TAG..HEAD"
+            fi
+
+            git log --reverse $RANGE --pretty=format:"%h|%H|%s" | while IFS='|' read -r short_hash long_hash subject; do
+              if echo "$subject" | grep -qE '^(feat|fix|refactor|perf|style|test|build|ci)(\(.*\))?:'; then
+                formatted_subject=$(echo "$subject" | sed -E 's/^([a-z]+(\(.*\))?:)/**\1**/')
+                echo "- [\`$short_hash\`]($REPO_URL/commit/$long_hash) $formatted_subject" >> changelog_body.md
+              fi
+            done
+
+            if [ $(wc -l < changelog_body.md) -le 2 ]; then
+              echo "- Minor improvements and bug fixes." >> changelog_body.md
+            fi
+          else
+            PREV_TAG=$(git tag --list 'v*' --sort=-version:refname \
+              | grep -E "^v[0-9]+\.[0-9]+\.[0-9]+$" \
+              | grep -vx "v$VERSION" \
+              | head -n 1 || true)
           fi
 
           echo "" >> changelog_body.md
