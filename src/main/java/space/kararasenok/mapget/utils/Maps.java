@@ -18,9 +18,11 @@ import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
+import java.net.InetAddress;
 import java.net.MalformedURLException;
 import java.net.URI;
 import java.net.URL;
+import java.net.UnknownHostException;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.sql.*;
@@ -287,43 +289,100 @@ public class Maps {
 
     private BufferedImage downloadImage(String url, int timeout, int readTimeout, int maxSizeBytes)
             throws IOException {
-        URI imageUri = URI.create(url);
         String[] allowedDomains = plugin.getConfig().getStringList("connection.whitelist.domains").toArray(new String[0]);
         boolean actAsBlacklist = plugin.getConfig().getBoolean("connection.whitelist.actAsBlacklist");
 
-        if (Arrays.stream(allowedDomains).noneMatch("*"::equals)) {
-            String domain = imageUri.getAuthority();
-            if (!actAsBlacklist) {
-                if (Arrays.stream(allowedDomains).noneMatch(domain::equals)) {
-                    throw new IOException("Domain not allowed: " + domain);
+        URI currentUri = URI.create(url);
+        for (int redirect = 0; redirect <= MAX_REDIRECTS; redirect++) {
+            String scheme = currentUri.getScheme();
+            if (!"http".equalsIgnoreCase(scheme) && !"https".equalsIgnoreCase(scheme)) {
+                throw new IOException("URL scheme not allowed: " + scheme);
+            }
+
+            String domain = currentUri.getAuthority();
+            if (Arrays.stream(allowedDomains).noneMatch("*"::equals)) {
+                if (!actAsBlacklist) {
+                    if (Arrays.stream(allowedDomains).noneMatch(domain::equals)) {
+                        throw new IOException("Domain not allowed: " + domain);
+                    }
+                } else {
+                    if (Arrays.asList(allowedDomains).contains(domain)) {
+                        throw new IOException("Domain not allowed: " + domain);
+                    }
                 }
-            } else {
-                if (Arrays.asList(allowedDomains).contains(domain)) {
-                    throw new IOException("Domain not allowed: " + domain);
+            }
+
+            // SSRF protection: resolve the host and reject addresses pointing at internal networks.
+            // This also catches tricks like "0177.0.0.1", "2130706433" or DNS names resolving to internal IPs.
+            try {
+                for (InetAddress address : InetAddress.getAllByName(currentUri.getHost())) {
+                    if (isForbiddenAddress(address)) {
+                        throw new IOException("Host resolves to a forbidden (internal) address: " + address.getHostAddress());
+                    }
                 }
+            } catch (UnknownHostException e) {
+                throw new IOException("Cannot resolve host: " + currentUri.getHost());
+            }
+
+            URL imageUrl = currentUri.toURL();
+            HttpURLConnection connection = (HttpURLConnection) imageUrl.openConnection();
+            connection.setRequestProperty("User-Agent", "Mozilla/5.0");
+            connection.setConnectTimeout(timeout);
+            connection.setReadTimeout(readTimeout);
+            // Follow redirects manually so every hop is validated too.
+            connection.setInstanceFollowRedirects(false);
+
+            try {
+                int status = connection.getResponseCode();
+                if (status >= 300 && status < 400) {
+                    String location = connection.getHeaderField("Location");
+                    if (location == null || location.isBlank()) {
+                        throw new IOException("Redirect without Location header");
+                    }
+                    URI redirectUri = currentUri.resolve(location);
+
+                    try {
+                        connection.getInputStream().close();
+                    } catch (IOException ignored) {
+                    } finally {
+                        connection.disconnect();
+                    }
+
+                    currentUri = redirectUri;
+                    continue;
+                }
+
+                int contentLength = connection.getContentLength();
+                if (contentLength > maxSizeBytes) {
+                    throw new ImageTooLargeException(
+                            "<red>Image is too big (" + Math.round((double) contentLength / 1024 / 1024 * 100.0) / 100.0
+                                    + " MB > " + Math.round((double) maxSizeBytes / 1024 / 1024 * 100.0) / 100.0 + " MB).");
+                }
+
+                try (InputStream inputStream = connection.getInputStream()) {
+                    return ImageIO.read(inputStream);
+                }
+            } finally {
+                connection.disconnect();
             }
         }
 
-        URL imageUrl = imageUri.toURL();
-        HttpURLConnection connection = (HttpURLConnection) imageUrl.openConnection();
-        connection.setRequestProperty("User-Agent", "Mozilla/5.0");
-        connection.setConnectTimeout(timeout);
-        connection.setReadTimeout(readTimeout);
+        throw new IOException("Too many redirects (limit is " + MAX_REDIRECTS + ")");
+    }
 
-        try {
-            int contentLength = connection.getContentLength();
-            if (contentLength > maxSizeBytes) {
-                throw new ImageTooLargeException(
-                        "<red>Image is too big (" + Math.round((double) contentLength / 1024 / 1024 * 100.0) / 100.0
-                                + " MB > " + Math.round((double) maxSizeBytes / 1024 / 1024 * 100.0) / 100.0 + " MB).");
-            }
+    private static final int MAX_REDIRECTS = 5;
 
-            try (InputStream inputStream = connection.getInputStream()) {
-                return ImageIO.read(inputStream);
-            }
-        } finally {
-            connection.disconnect();
-        }
+    private static boolean isForbiddenAddress(InetAddress address) {
+        return address.isAnyLocalAddress()
+                || address.isLoopbackAddress()
+                || address.isLinkLocalAddress()
+                || address.isSiteLocalAddress()
+                || address.isMulticastAddress()
+                // Carrier-grade NAT 100.64.0.0/10
+                || (address.getAddress().length == 4
+                        && (address.getAddress()[0] & 0xFF) == 100
+                        && (address.getAddress()[1] & 0xFF) >= 64
+                        && (address.getAddress()[1] & 0xFF) <= 127);
     }
 
     private static class ImageTooLargeException extends IOException {
