@@ -118,9 +118,9 @@ public class List implements Argument {
 
             String listText = maps.stream()
                     .map(m -> String.format(
-                            "<dark_gray>[<aqua>#%d</aqua>]</dark_gray> <click:open_url:'%s'><aqua>View</aqua></click> <dark_gray>•</dark_gray> <click:run_command:'/map list get_%d'><green>Give</green></click> <dark_gray>•</dark_gray> <click:run_command:'/map list rmv_%d'><red>Delete</red></click>",
+                            "<dark_gray>[<aqua>#%d</aqua>]</dark_gray> <click:run_command:'/map info %d'><aqua>View Info</aqua></click> <dark_gray>•</dark_gray> <click:run_command:'/map list get_%d'><green>Give</green></click> <dark_gray>•</dark_gray> <click:run_command:'/map list rmv_%d'><red>Delete</red></click>",
                             m.mapId(),
-                            m.url(),
+                            m.mapId(),
                             m.mapId(),
                             m.mapId()
                     ))

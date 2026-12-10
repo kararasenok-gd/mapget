@@ -35,7 +35,8 @@ public class MapHandler implements BasicCommand {
                 new Get(plugin, conn),
                 new Update(plugin),
                 new Remove(plugin, conn),
-                new space.kararasenok.mapget.commands.args.map.List(plugin, conn)
+                new space.kararasenok.mapget.commands.args.map.List(plugin, conn),
+                new space.kararasenok.mapget.commands.args.map.Info(plugin, conn)
         ).forEach(arg -> argumentMap.put(arg.name().toLowerCase(), arg));
 
         this.cachedSuggestions = argumentMap.values().stream()

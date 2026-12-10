@@ -26,6 +26,10 @@ permissions:
     description: Allows to use /map update command
     default: op
 
+  mapget.info.uuid:
+    description: Allows to see the creator's full UUID in /map info
+    default: op
+
   mapget.bypass:
     description: Allows to bypass all mapget restrictions
     default: false
@@ -48,4 +52,5 @@ permissions:
       mapget.get: true
       mapget.temp: true
       mapget.update: true
+      mapget.info.uuid: true
       mapget.bypass: true
