@@ -9,7 +9,7 @@ import space.kararasenok.mapget.Mapget;
 import space.kararasenok.mapget.technical.Argument;
 import space.kararasenok.mapget.technical.MapEntry;
 import space.kararasenok.mapget.utils.Maps;
-import space.kararasenok.mapget.utils.MiniMessage;
+import space.kararasenok.mapget.utils.Messages;
 
 import java.sql.Connection;
 import java.util.Comparator;
@@ -21,8 +21,6 @@ import java.util.stream.Collectors;
 
 public class List implements Argument {
     public static final String NAME = "list";
-    public static final String DESC = "List your maps";
-    public static final String LONGDESC = "Show a paginated list of maps created by you.\nEach entry has clickable actions to view the image, receive the map item back, or delete it — handy if you lost the map.\n\n<gold><b>Usage:</b></gold>\n<aqua>/map list</aqua> - Show the first page of your maps\n<aqua>/map list <page></aqua> - Show a specific page";
 
     private static final long CONFIRM_WINDOW_MS = 3000;
     private static final int MAPS_PER_PAGE = 10;
@@ -48,12 +46,14 @@ public class List implements Argument {
     }
 
     @Override
-    public String description(boolean showLong) { return showLong ?  LONGDESC : DESC; }
+    public String description(boolean showLong) {
+        return plugin.messages().raw(showLong ? "commands.list.long-desc" : "commands.list.desc");
+    }
 
 
     private boolean giveMap(Player player, int mapId) {
         if (!mapsClass.checkIfPlayerOwnsMap(player, mapId)) {
-            player.sendMessage(MiniMessage.deserialize("<red>Failed to check map ownership! Maybe you don't own this map or something went wrong (maybe map doesn't exist or database error)."));
+            plugin.messages().send(player, "global.map-ownership-check-failed");
             return false;
         }
 
@@ -69,7 +69,7 @@ public class List implements Argument {
 
     private boolean deleteMap (Player player, int mapId) {
         if (!mapsClass.checkIfPlayerOwnsMap(player, mapId)) {
-            player.sendMessage(MiniMessage.deserialize("<red>Failed to check map ownership! Maybe you don't own this map or something went wrong (maybe map doesn't exist or database error)."));
+            plugin.messages().send(player, "global.map-ownership-check-failed");
             return false;
         }
 
@@ -100,13 +100,8 @@ public class List implements Argument {
         return new java.util.ArrayList<>(groups.values());
     }
 
-    private static String actionButtons(MapEntry entry) {
-        return String.format(
-                "<click:run_command:'/map info %d'><aqua>Info</aqua></click> <dark_gray>•</dark_gray> <click:run_command:'/map list get_%d'><green>Give</green></click> <dark_gray>•</dark_gray> <click:run_command:'/map list rmv_%d'><red>Delete</red></click>",
-                entry.mapId(),
-                entry.mapId(),
-                entry.mapId()
-        );
+    private String actionButtons(MapEntry entry) {
+        return plugin.messages().raw("commands.list.actions", "id", entry.mapId());
     }
 
     private String buildGroupedList(java.util.List<java.util.List<MapEntry>> pageGroups) {
@@ -114,6 +109,7 @@ public class List implements Argument {
     }
 
     private String buildGroupedList(java.util.List<java.util.List<MapEntry>> pageGroups, boolean expanded) {
+        Messages messages = plugin.messages();
         StringBuilder sb = new StringBuilder();
 
         for (int i = 0; i < pageGroups.size(); i++) {
@@ -125,11 +121,12 @@ public class List implements Argument {
 
             if (group.size() == 1) {
                 MapEntry entry = group.get(0);
-                sb.append(String.format(
-                        "<dark_gray>[<aqua>#%d</aqua>]</dark_gray> <gray>1x1</gray> %s",
-                        entry.mapId(),
-                        actionButtons(entry)
-                ));
+                int[] size = Maps.parseGridSize(Maps.parseParams(entry.params()));
+
+                sb.append(messages.raw("commands.list.entry",
+                        "id", entry.mapId(),
+                        "size", size[0] + "x" + size[1],
+                        "actions", actionButtons(entry)));
                 continue;
             }
 
@@ -137,39 +134,35 @@ public class List implements Argument {
             java.util.List<String> params = Maps.parseParams(first.params());
             int[] size = Maps.parseGridSize(params);
 
-            sb.append(String.format(
-                    "<yellow><hover:show_text:'<gray>From <white>%s</white></gray>'>Grid %dx%d</hover></yellow> <dark_gray>(%d maps)</dark_gray>",
-                    first.url(),
-                    size[0],
-                    size[1],
-                    group.size()
-            ));
+            sb.append(messages.raw("commands.list.grid-header",
+                    "url", first.url(),
+                    "width", size[0],
+                    "height", size[1],
+                    "count", group.size()));
 
             int shown = expanded ? group.size() : Math.min(group.size(), MAX_TILES_SHOWN);
             for (int t = 0; t < shown; t++) {
                 MapEntry entry = group.get(t);
                 String branch = t == shown - 1 && group.size() <= MAX_TILES_SHOWN ? "└" : "├";
 
-                sb.append(String.format(
-                        "\n  <dark_gray>%s</dark_gray> <dark_gray>[<aqua>#%d</aqua>]</dark_gray> <gray>tile %d/%d</gray> %s",
-                        branch,
-                        entry.mapId(),
-                        Maps.parseTileIndex(Maps.parseParams(entry.params())) + 1,
-                        group.size(),
-                        actionButtons(entry)
-                ));
+                sb.append(messages.raw("commands.list.grid-tile",
+                        "branch", branch,
+                        "id", entry.mapId(),
+                        "tile", Maps.parseTileIndex(Maps.parseParams(entry.params())) + 1,
+                        "total", group.size(),
+                        "actions", actionButtons(entry)));
             }
 
             if (!expanded && group.size() > shown) {
-                sb.append(String.format(
-                        "\n  <dark_gray>└</dark_gray> <dark_gray><hover:show_text:'%s'>…and %d more</hover></dark_gray> <dark_gray>•</dark_gray> <click:run_command:'/map list_all %d'><gray>show all</gray></click>",
-                        group.stream()
+                sb.append(messages.raw("commands.list.grid-more",
+                        "tiles", group.stream()
                                 .skip(shown)
-                                .map(e -> "<aqua>#" + e.mapId() + "</aqua> <gray>tile " + Maps.parseTileIndex(Maps.parseParams(e.params())) + "</gray>")
+                                .map(e -> messages.raw("commands.list.grid-tile-hover",
+                                        "id", e.mapId(),
+                                        "tile", Maps.parseTileIndex(Maps.parseParams(e.params()))))
                                 .collect(Collectors.joining("\n")),
-                        group.size() - shown,
-                        first.mapId()
-                ));
+                        "count", group.size() - shown,
+                        "id", first.mapId()));
             }
         }
 
@@ -178,8 +171,10 @@ public class List implements Argument {
 
     @Override
     public void handler(CommandSender sender, String[] args) {
+        Messages messages = plugin.messages();
+
         if (!(sender instanceof Player player)) {
-            sender.sendMessage(MiniMessage.deserialize("<red>Only players can execute this command!"));
+            messages.send(sender, "global.player-only");
             return;
         }
         String act = "";
@@ -198,14 +193,14 @@ public class List implements Argument {
                 try {
                     currentPage = Integer.parseInt(args[1]);
                 } catch (NumberFormatException e) {
-                    player.sendMessage(MiniMessage.deserialize("<red>Invalid page number!"));
+                    messages.send(player, "commands.list.invalid-page");
                     return;
                 }
             }
 
             java.util.List<MapEntry> allMaps = mapsClass.getAllMapsForPlayer(player);
             if (allMaps.isEmpty()) {
-                player.sendMessage(MiniMessage.deserialize("<yellow>You have no maps."));
+                messages.send(player, "commands.list.empty");
                 return;
             }
 
@@ -213,7 +208,7 @@ public class List implements Argument {
 
             int pages = (groups.size() + GRIDS_PER_PAGE - 1) / GRIDS_PER_PAGE;
             if (currentPage > pages || currentPage < 1) {
-                player.sendMessage(MiniMessage.deserialize("<red>Invalid page number!"));
+                messages.send(player, "commands.list.invalid-page");
                 return;
             }
 
@@ -222,15 +217,19 @@ public class List implements Argument {
             String navigation = "";
             if (pages > 1) {
                 String previous = currentPage > 1
-                        ? String.format("<click:run_command:'/map list %d'><aqua><< Previous</aqua></click>", currentPage - 1)
-                        : "<dark_gray><< Previous</dark_gray>";
+                        ? messages.raw("commands.list.previous", "page", currentPage - 1)
+                        : messages.raw("commands.list.previous-disabled");
                 String next = currentPage < pages
-                        ? String.format("<click:run_command:'/map list %d'><aqua>Next >></aqua></click>", currentPage + 1)
-                        : "<dark_gray>Next >></dark_gray>";
-                navigation = String.format("\n%s <dark_gray>|</dark_gray> <gold>Page %d/%d</gold> <dark_gray>|</dark_gray> %s", previous, currentPage, pages, next);
+                        ? messages.raw("commands.list.next", "page", currentPage + 1)
+                        : messages.raw("commands.list.next-disabled");
+                navigation = messages.raw("commands.list.navigation",
+                        "previous", previous,
+                        "page", currentPage,
+                        "pages", pages,
+                        "next", next);
             }
 
-            player.sendMessage(MiniMessage.deserialize("<gold>Your maps:</gold>\n" + listText + navigation));
+            messages.send(player, "commands.list.page", "entries", listText, "navigation", navigation);
         } else {
             if (Objects.equals(act, "grid")) {
                 final int targetMapId = mapId;
@@ -241,13 +240,11 @@ public class List implements Argument {
                         .orElse(null);
 
                 if (target == null || target.size() <= 1) {
-                    player.sendMessage(MiniMessage.deserialize("<red>Grid not found!"));
+                    messages.send(player, "commands.list.grid-not-found");
                     return;
                 }
 
-                player.sendMessage(MiniMessage.deserialize(
-                        "<gold>Grid details:</gold>\n" + buildGroupedList(java.util.List.of(target), true)
-                ));
+                messages.send(player, "commands.list.grid-details", "grid", buildGroupedList(java.util.List.of(target), true));
                 return;
             }
 
@@ -255,9 +252,9 @@ public class List implements Argument {
                 boolean status = giveMap(player, mapId);
 
                 if (status) {
-                    player.sendMessage(MiniMessage.deserialize("<green>Successfully gave you the map!"));
+                    messages.send(player, "commands.list.give-success");
                 } else {
-                    player.sendMessage(MiniMessage.deserialize("<red>Failed to give you the map!"));
+                    messages.send(player, "commands.list.give-failed");
                 }
             } else if (Objects.equals(act, "rmv")) {
                 UUID uuid = player.getUniqueId();
@@ -271,10 +268,7 @@ public class List implements Argument {
                 if (!confirmed) {
                     pendingDeletes.put(uuid, mapId);
                     pendingDeleteTimestamps.put(uuid, System.currentTimeMillis());
-                    player.sendMessage(MiniMessage.deserialize(String.format(
-                            "<yellow>Click <red><click:run_command:'/map list rmv_%d'>Delete</click></red> again to confirm removing map #%d.",
-                            mapId, mapId
-                    )));
+                    messages.send(player, "commands.list.remove-confirm", "id", mapId);
                     return;
                 }
 
@@ -284,9 +278,9 @@ public class List implements Argument {
                 boolean status = deleteMap(player, mapId);
 
                 if (status) {
-                    player.sendMessage(MiniMessage.deserialize("<green>Successfully deleted the map!"));
+                    messages.send(player, "commands.list.remove-success");
                 } else {
-                    player.sendMessage(MiniMessage.deserialize("<red>Failed to delete the map!"));
+                    messages.send(player, "commands.list.remove-failed");
                 }
             }
         }

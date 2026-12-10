@@ -10,7 +10,6 @@ import space.kararasenok.mapget.commands.args.map.Help;
 import space.kararasenok.mapget.commands.args.map.Reload;
 import space.kararasenok.mapget.commands.args.map.Remove;
 import space.kararasenok.mapget.commands.args.map.Update;
-import space.kararasenok.mapget.utils.MiniMessage;
 
 import java.sql.Connection;
 import java.util.*;
@@ -21,7 +20,6 @@ public class MapHandler implements BasicCommand {
 
     private final Map<String, Argument> argumentMap = new HashMap<>();
     private final List<String> cachedSuggestions;
-    private final String usageMessage;
 
     public final String commandName = "map";
 
@@ -43,9 +41,6 @@ public class MapHandler implements BasicCommand {
                 .map(Argument::name)
                 .sorted()
                 .toList();
-
-        String combinedArgs = String.join(" | ", cachedSuggestions);
-        this.usageMessage = "<yellow>Usage: /map <" + combinedArgs + ">";
     }
 
     @Override
@@ -53,7 +48,7 @@ public class MapHandler implements BasicCommand {
         CommandSender sender = stack.getSender();
 
         if (args.length == 0) {
-            sender.sendMessage(MiniMessage.deserialize(usageMessage));
+            sendUsage(sender);
             return;
         }
 
@@ -63,8 +58,12 @@ public class MapHandler implements BasicCommand {
         if (handler != null) {
             handler.handler(sender, args);
         } else {
-            sender.sendMessage(usageMessage);
+            sendUsage(sender);
         }
+    }
+
+    private void sendUsage(CommandSender sender) {
+        plugin.messages().send(sender, "commands.map.usage", "args", String.join(" | ", cachedSuggestions));
     }
 
     @Override

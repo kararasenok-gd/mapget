@@ -10,8 +10,6 @@ import java.util.Map;
 
 public class Help implements Argument {
     public static final String NAME = "help";
-    public static final String DESC = "Show information about the commands";
-    public static final String LONGDESC = "Show information about the plugin commands.\n\n<gold><b>Usage:</b></gold>\n<aqua>/map help</aqua> - Show all available commands\n<aqua>/map help <command></aqua> - Show detailed information about a command";
 
     private final Mapget plugin;
     private final MapHandler mapHandler;
@@ -26,7 +24,9 @@ public class Help implements Argument {
     }
 
     @Override
-    public String description(boolean showLong) { return showLong ?  LONGDESC : DESC; }
+    public String description(boolean showLong) {
+        return plugin.messages().raw(showLong ? "commands.help.long-desc" : "commands.help.desc");
+    }
 
     @Override
     public void handler(CommandSender sender, String[] args) {
@@ -34,20 +34,27 @@ public class Help implements Argument {
         StringBuilder sb = new StringBuilder();
 
         if (args.length == 1) {
-            sb.append("===== <b><aqua><hover:show_text:'haii :3'>mapget help</hover></aqua></b> =====\n");
-            sb.append("<gray><i>Click on command to view detailed info</i></gray>\n\n");
+            sb.append(plugin.messages().raw("commands.help.header"));
+            sb.append(plugin.messages().raw("commands.help.hint"));
 
             for (Map.Entry<String, Argument> entry : argmap.entrySet()) {
                 String name = entry.getKey().toLowerCase();
                 Argument arg = entry.getValue();
 
-                sb.append(String.format("<click:run_command:'/map help %s'><gold>/map %s</gold></click> - %s\n", name, name, arg.description(false)));
+                sb.append(plugin.messages().raw("commands.help.entry",
+                        "command", name,
+                        "description", arg.description(false)));
             }
         } else {
             String name = args[1];
             Argument cmdArg = argmap.get(name);
 
-            sb.append(String.format("===== <b><aqua><hover:show_text:'haii :3'>mapget help - /map %s</hover></aqua></b> =====\n", name));
+            if (cmdArg == null) {
+                plugin.messages().send(sender, "commands.help.unknown", "command", name);
+                return;
+            }
+
+            sb.append(plugin.messages().raw("commands.help.entry-header", "command", name));
             sb.append(cmdArg.description(true));
 
             if (!sb.toString().endsWith("\n")) { sb.append("\n"); }

@@ -7,7 +7,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.MapMeta;
 import org.bukkit.map.MapView;
-import org.bukkit.plugin.java.JavaPlugin;
+import space.kararasenok.mapget.Mapget;
 import space.kararasenok.mapget.technical.MapEntry;
 import space.kararasenok.mapget.technical.StaticImageRenderer;
 
@@ -33,12 +33,12 @@ import java.util.*;
 import java.util.List;
 
 public class Maps {
-    private final JavaPlugin plugin;
+    private final Mapget plugin;
     private final Connection conn;
     private final ComponentLogger logger;
     private final File folder;
 
-    public Maps(JavaPlugin plugin, Connection conn, ComponentLogger logger, File folder) {
+    public Maps(Mapget plugin, Connection conn, ComponentLogger logger, File folder) {
         this.plugin = plugin;
         this.conn = conn;
         this.logger = logger;
@@ -152,7 +152,8 @@ public class Maps {
             try {
                 BufferedImage image = downloadImage(url, TIMEOUT, READ_TIMEOUT, MAX_SIZE_BYTES);
                 if (image == null) {
-                    sendPlayerMessage(playerId, "<red>Failed to create map: Invalid image.");
+                    sendPlayerMessage(playerId, "global.map-create-failed",
+                            "reason", reason("global.reason-invalid-image"));
                     return;
                 }
 
@@ -178,7 +179,7 @@ public class Maps {
                             File outImg = new File(folder, "images/" + mapLocalImgFileName);
 
                             if (!outImg.exists() && !ImageIO.write(mapImg, "PNG", outImg)) {
-                                throw new IOException("PNG writer is unavailable");
+                                throw new IOException(reason("global.reason-png-writer"));
                             }
 
                             if (useDatabase && !temp) {
@@ -200,26 +201,31 @@ public class Maps {
                             applyRenderer(view, mapImg);
                             ItemStack mapItem = getMapItem(view, currentPlayer, mapId, url);
                             if (mapItem == null) {
-                                throw new IOException("MapMeta is null");
+                                throw new IOException(reason("global.reason-map-meta"));
                             }
                             currentPlayer.getInventory().addItem(mapItem);
                         }
-                        currentPlayer.sendMessage(MiniMessage.deserialize("<green>" + mapImages.size() + " map(s) successfully created!"));
+                        plugin.messages().send(currentPlayer, "commands.get.created", "count", mapImages.size());
                     } catch (IOException e) {
-                        currentPlayer.sendMessage(MiniMessage.deserialize("<red>Failed to create map: IOException: " + e.getMessage()));
+                        currentPlayer.sendMessage(plugin.messages().of("global.map-create-failed",
+                                "reason", reason("global.reason-io-exception", "error", e.getMessage())));
                     } catch (SQLException e) {
-                        currentPlayer.sendMessage(MiniMessage.deserialize("<red>Failed to create map: SQLException: " + e.getMessage()));
+                        currentPlayer.sendMessage(plugin.messages().of("global.map-create-failed",
+                                "reason", reason("global.reason-sql-exception", "error", e.getMessage())));
                     }
                 });
 
             } catch (MalformedURLException | IllegalArgumentException e) {
                 logger.error("Malformed URL: {}. Error: {}", url, e.getMessage());
-                sendPlayerMessage(playerId, "<red>Failed to create map: Invalid URL.");
+                sendPlayerMessage(playerId, "global.map-create-failed",
+                        "reason", reason("global.reason-invalid-url"));
             } catch (ImageTooLargeException e) {
-                sendPlayerMessage(playerId, e.getMessage());
+                sendPlayerMessage(playerId, "commands.get.image-too-large",
+                        "size", e.sizeInMb(), "limit", e.limitInMb());
             } catch (IOException e) {
                 logger.error("Failed to load URL: {}. Error: {}", url, e.getMessage());
-                sendPlayerMessage(playerId, "<red>Failed to load map: IOException: " + e.getMessage());
+                sendPlayerMessage(playerId, "global.map-load-failed",
+                        "reason", reason("global.reason-io-exception", "error", e.getMessage()));
             }
         });
     }
@@ -360,18 +366,18 @@ public class Maps {
         for (int redirect = 0; redirect <= MAX_REDIRECTS; redirect++) {
             String scheme = currentUri.getScheme();
             if (!"http".equalsIgnoreCase(scheme) && !"https".equalsIgnoreCase(scheme)) {
-                throw new IOException("URL scheme not allowed: " + scheme);
+                throw new IOException(reason("global.reason-url-scheme", "scheme", scheme));
             }
 
             String domain = currentUri.getAuthority();
             if (Arrays.stream(allowedDomains).noneMatch("*"::equals)) {
                 if (!actAsBlacklist) {
                     if (Arrays.stream(allowedDomains).noneMatch(domain::equals)) {
-                        throw new IOException("Domain not allowed: " + domain);
+                        throw new IOException(reason("global.reason-domain-not-allowed", "domain", domain));
                     }
                 } else {
                     if (Arrays.asList(allowedDomains).contains(domain)) {
-                        throw new IOException("Domain not allowed: " + domain);
+                        throw new IOException(reason("global.reason-domain-not-allowed", "domain", domain));
                     }
                 }
             }
@@ -381,11 +387,11 @@ public class Maps {
             try {
                 for (InetAddress address : InetAddress.getAllByName(currentUri.getHost())) {
                     if (blockInternalAddresses && isForbiddenAddress(address)) {
-                        throw new IOException("Host resolves to a forbidden (internal) address: " + address.getHostAddress());
+                        throw new IOException(reason("global.reason-forbidden-address", "address", address.getHostAddress()));
                     }
                 }
             } catch (UnknownHostException e) {
-                throw new IOException("Cannot resolve host: " + currentUri.getHost());
+                throw new IOException(reason("global.reason-host-unresolved", "host", currentUri.getHost()));
             }
 
             URL imageUrl = currentUri.toURL();
@@ -401,7 +407,7 @@ public class Maps {
                 if (status >= 300 && status < 400) {
                     String location = connection.getHeaderField("Location");
                     if (location == null || location.isBlank()) {
-                        throw new IOException("Redirect without Location header");
+                        throw new IOException(reason("global.reason-redirect-without-location"));
                     }
                     URI redirectUri = currentUri.resolve(location);
 
@@ -419,13 +425,11 @@ public class Maps {
                 int contentLength = connection.getContentLength();
                 // TODO: Check it somehow differently
                 if (contentLength <= 0) {
-                    throw new IOException("Unable to verify the file size (the Content-Length header is missing or cannot be retrieved).");
+                    throw new IOException(reason("global.reason-unknown-size"));
                 }
-                
+
                 if (contentLength > maxSizeBytes) {
-                    throw new ImageTooLargeException(
-                            "<red>Image is too big (" + Math.round((double) contentLength / 1024 / 1024 * 100.0) / 100.0
-                                    + " MB > " + Math.round((double) maxSizeBytes / 1024 / 1024 * 100.0) / 100.0 + " MB).");
+                    throw new ImageTooLargeException(contentLength, maxSizeBytes);
                 }
 
                 try (InputStream inputStream = connection.getInputStream()) {
@@ -436,7 +440,7 @@ public class Maps {
             }
         }
 
-        throw new IOException("Too many redirects (limit is " + MAX_REDIRECTS + ")");
+        throw new IOException(reason("global.reason-too-many-redirects", "limit", MAX_REDIRECTS));
     }
 
     private static boolean isForbiddenAddress(InetAddress address) {
@@ -452,19 +456,43 @@ public class Maps {
                         && (address.getAddress()[1] & 0xFF) <= 127);
     }
 
+    /** Thrown when the file behind a URL is bigger than connection.maxSize. */
     private static class ImageTooLargeException extends IOException {
-        private ImageTooLargeException(String message) {
-            super(message);
+        private final double sizeInMb;
+        private final double limitInMb;
+
+        private ImageTooLargeException(long sizeBytes, long limitBytes) {
+            super("Image is too big (" + toMb(sizeBytes) + " MB > " + toMb(limitBytes) + " MB)");
+            this.sizeInMb = toMb(sizeBytes);
+            this.limitInMb = toMb(limitBytes);
+        }
+
+        private static double toMb(long bytes) {
+            return Math.round((double) bytes / 1024 / 1024 * 100.0) / 100.0;
+        }
+
+        private double sizeInMb() {
+            return sizeInMb;
+        }
+
+        private double limitInMb() {
+            return limitInMb;
         }
     }
 
-    private void sendPlayerMessage(UUID playerId, String message) {
+    /** Formats a message from messages.yml and sends it to the player once they are back on the main thread. */
+    private void sendPlayerMessage(UUID playerId, String key, Object... replacements) {
         Bukkit.getScheduler().runTask(plugin, () -> {
             Player player = Bukkit.getPlayer(playerId);
             if (player != null && player.isOnline()) {
-                player.sendMessage(MiniMessage.deserialize(message));
+                plugin.messages().send(player, key, replacements);
             }
         });
+    }
+
+    /** Short helper for the plain reason fragments of global.map-create-failed and global.map-load-failed. */
+    private String reason(String key, Object... replacements) {
+        return plugin.messages().raw(key, replacements);
     }
 
     public void deleteMap(int mapId) {

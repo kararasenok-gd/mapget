@@ -1,0 +1,289 @@
+# mapget messages
+# Apply changes with /map reload or by restarting the server.
+
+# All messages are in MiniMessage format.
+# Use this for preview: https://webui.advntr.dev/
+
+# Placeholders are written as %name% and are documented next to every message.
+# The structure is commands.<command name>.<string name> for the subcommands
+# of /map and commands.map for the /map command itself.
+# Messages shared by several commands live in the global section below.
+# If you remove a line, the built-in default is used instead, so it is safe
+# to keep only the messages you actually want to change.
+
+# --- Shared messages ---
+# These are used by several commands at once.
+global:
+  # Shown when a player-only command is executed from the console or a command block.
+  player-only: "<red>Only players can execute this command!"
+
+  # Shown when the sender is missing the permission a command requires.
+  no-permission: "<red>You do not have permission to use this command!"
+
+  # Shown when a map cannot be found in the database.
+  map-not-found: "<red>Map not found."
+
+  # Shown when the plugin cannot confirm that the player owns the map.
+  map-ownership-check-failed: "<red>Failed to check map ownership! Maybe you don't own this map or something went wrong (maybe map doesn't exist or database error)."
+
+  # Wrapper for every failure that happens while a map is being created.
+  # %reason% - one of the "reason-" messages below.
+  map-create-failed: "<red>Failed to create map: %reason%"
+
+  # Wrapper for every failure that happens while an image is being downloaded.
+  # %reason% - one of the "reason-" messages below.
+  map-load-failed: "<red>Failed to load map: %reason%"
+
+  # Reasons used by map-create-failed and map-load-failed. Keep them plain:
+  # they are inserted into the colored wrapper above.
+  reason-invalid-image: "Invalid image."
+  reason-invalid-url: "Invalid URL."
+  reason-io-exception: "IOException: %error%"
+  reason-sql-exception: "SQLException: %error%"
+  reason-png-writer: "PNG writer is unavailable"
+  reason-map-meta: "MapMeta is null"
+  reason-url-scheme: "URL scheme not allowed: %scheme%"
+  reason-domain-not-allowed: "Domain not allowed: %domain%"
+  reason-forbidden-address: "Host resolves to a forbidden (internal) address: %address%"
+  reason-host-unresolved: "Cannot resolve host: %host%"
+  reason-redirect-without-location: "Redirect without Location header"
+  reason-unknown-size: "Unable to verify the file size (the Content-Length header is missing or cannot be retrieved)."
+  reason-too-many-redirects: "Too many redirects (limit is %limit%)"
+
+  # The "true"/"false" words shown by /map info.
+  boolean-true: "true"
+  boolean-false: "false"
+
+# --- /map ---
+commands:
+  map:
+    # Shown in the server's /help list. Plain text: MiniMessage tags are not parsed here.
+    # Changing it needs a server restart, the command is registered when the plugin loads.
+    description: "mapget is a plugin that allows you to convert images into maps. For more information, see /map help."
+
+    # Shown when /map is used without arguments or with an unknown subcommand.
+    # %args% - the list of available subcommands
+    usage: "<yellow>Usage: /map <%args%>"
+
+  # --- /map get ---
+  get:
+    desc: "Convert an image into a map"
+    long-desc: |-
+      Download an image from a URL and convert it into one or more in-game maps.
+
+      <gold><b>Permissions:</b></gold>
+      mapget.get - Allows creating maps. Granted to everyone by default
+      mapget.temp - Allows creating temporary maps. Granted to ops by default
+      mapget.bypass.size - Allows bypassing the map grid size limit
+
+      <gold><b>Usage:</b></gold>
+      <aqua>/map get <url> [crop] [temp] [size]</aqua> - Get one or more maps
+
+      <blue><b>Note:</b></blue> Arguments can be passed as key:value pairs: <aqua>/map get <arg>:<value></aqua>
+      <blue>Examples:</blue>
+      <aqua>/map get https://...</aqua> - Get a single map
+      <aqua>/map get https://... size:3x2</aqua> - Get a 3 by 2 map grid
+      <aqua>/map get https://... sizeX:3 sizeY:2</aqua> - The same grid using separate sizes
+      <blue>Argument aliases:</blue>
+      url = link = href = u
+      crop = trim = cut = c
+      temp = temporary = t
+      size = dimensions
+      sizeX = width = x
+      sizeY = height = y
+
+    no-args: "<red>Incorrect number of arguments! Check <aqua><click:run_command:'/map help get'>help</click></aqua> for right usage."
+    no-url: "<red>Failed to create map because link is empty!"
+    size-format: "<red>Size must have the format XxY, for example 3x2."
+    size-numbers: "<red>Size must contain positive whole numbers."
+
+    # %max% - the map.maxGridSize setting
+    size-limit: "<red>Map size must be between 1x1 and %max%x%max%."
+
+    # %size% and %limit% - image size and connection.maxSize, both in MB
+    image-too-large: "<red>Image is too big (%size% MB > %limit% MB)."
+
+    creating: "<gray>Creating map. Please wait..."
+
+    # %count% - how many maps were created
+    created: "<green>%count% map(s) successfully created!"
+
+  # --- /map help ---
+  help:
+    desc: "Show information about the commands"
+    long-desc: |-
+      Show information about the plugin commands.
+
+      <gold><b>Usage:</b></gold>
+      <aqua>/map help</aqua> - Show all available commands
+      <aqua>/map help <command></aqua> - Show detailed information about a command
+
+    header: "===== <b><aqua><hover:show_text:'haii :3'>mapget help</hover></aqua></b> =====\n"
+    hint: "<gray><i>Click on command to view detailed info</i></gray>\n\n"
+
+    # %command% - subcommand name, %description% - its short description
+    entry: "<click:run_command:'/map help %command%'><gold>/map %command%</gold></click> - %description%\n"
+
+    # Header of a detailed description. %command% - subcommand name
+    entry-header: "===== <b><aqua><hover:show_text:'haii :3'>mapget help - /map %command%</hover></aqua></b> =====\n"
+
+    # Shown by /map help <unknown command>. %command% - the name that was typed
+    unknown: "<red>There is no such command: <aqua>%command%</aqua>. Check <aqua><click:run_command:'/map help'>help</click></aqua> for the list of commands."
+
+  # --- /map info ---
+  info:
+    desc: "Show information about map"
+    long-desc: |-
+      Show detailed information about a map.
+      The creator's UUID is only visible with the mapget.info.uuid permission (operators have it by default).
+
+      <gold><b>Usage:</b></gold>
+      <aqua>/map info <id></aqua> - Show information about a map
+
+    no-id: "<red>Map ID required."
+    not-a-number: "<red>This isn't a number"
+    not-owned: "<red>You need to own this map to get information about it"
+
+    # Creator line for players with mapget.info.uuid. %name% - nickname, %uuid% - full UUID, %short-uuid% - trimmed UUID
+    creator: "<hover:show_text:'%name%'><aqua>%name%</aqua></hover> <dark_gray>(<hover:show_text:'%uuid%'><gray>%short-uuid%</gray></hover>)</dark_gray>"
+    creator-short: "<aqua>%name%</aqua>"
+
+    # Map state shown in the Status line.
+    status-missing-file: "<red>file missing"
+    status-no-renderer: "<yellow>renderer not applied"
+    status-ok: "<green>OK"
+
+    # Shown in the Created line when the file date is unavailable.
+    created-unknown: "unknown"
+
+    # Shown in the Hash line when the map has no hash.
+    hash-none: "none"
+
+    # Size line of a map. %width%/%height% - grid size, %tile% - tile number, %total% - tiles in the grid
+    size: "%width%x%height% grid, tile %tile% (of %total%)"
+
+    # The whole information card.
+    # %id% - map ID, %creator% - creator line, %url% - image link, %file% - local path,
+    # %size% - size line, %cropped% - true/false, %hash% - full hash, %hash-short% - trimmed hash,
+    # %status% - status line, %created% - creation date
+    format: |-
+      <gold>Map #%id% — Info
+      <gray>ID: <white>%id%
+      <gray>Creator: %creator%
+      <gray>URL: <white><click:open_url:'%url%'>%url%</click>
+      <gray>Local file: <white>%file%
+      <gray>Size: <white>%size%
+      <gray>Cropped: <white>%cropped%
+      <gray>Hash: <white><hover:show_text:'%hash%'><gray>%hash-short%</gray></hover>
+      <gray>Status: %status%
+      <gray>Created: <white>%created%
+
+  # --- /map list ---
+  list:
+    desc: "List your maps"
+    long-desc: |-
+      Show a paginated list of maps created by you.
+      Each entry has clickable actions to view the image, receive the map item back, or delete it — handy if you lost the map.
+
+      <gold><b>Usage:</b></gold>
+      <aqua>/map list</aqua> - Show the first page of your maps
+      <aqua>/map list <page></aqua> - Show a specific page
+
+    invalid-page: "<red>Invalid page number!"
+    empty: "<yellow>You have no maps."
+    grid-not-found: "<red>Grid not found!"
+
+    # A whole page. %entries% - the map list, %navigation% - the navigation line (empty when there is one page)
+    page: "<gold>Your maps:</gold>\n%entries%%navigation%"
+
+    # Expanded grid. %grid% - the grid entries
+    grid-details: "<gold>Grid details:</gold>\n%grid%"
+
+    # Buttons of every entry. %id% - map ID
+    actions: "<click:run_command:'/map info %id%'><aqua>Info</aqua></click> <dark_gray>•</dark_gray> <click:run_command:'/map list get_%id%'><green>Give</green></click> <dark_gray>•</dark_gray> <click:run_command:'/map list rmv_%id%'><red>Delete</red></click>"
+
+    # A map that is not a part of a bigger grid. %id% - map ID, %size% - grid size, %actions% - the buttons
+    entry: "<dark_gray>[<aqua>#%id%</aqua>]</dark_gray> <gray>%size%</gray> %actions%"
+
+    # A grid header. %url% - source image link, %width%/%height% - grid size, %count% - maps in the grid
+    grid-header: "<yellow><hover:show_text:'<gray>From <white>%url%</white></gray>'>Grid %width%x%height%</hover></yellow> <dark_gray>(%count% maps)</dark_gray>"
+
+    # A map inside a grid. %branch% - tree character, %id% - map ID, %tile% - tile number, %total% - tiles in the grid, %actions% - the buttons
+    grid-tile: "\n  <dark_gray>%branch%</dark_gray> <dark_gray>[<aqua>#%id%</aqua>]</dark_gray> <gray>tile %tile%/%total%</gray> %actions%"
+
+    # Hidden tiles line. %tiles% - the tooltip of hidden maps, %count% - how many are hidden, %id% - first map of the grid
+    grid-more: "\n  <dark_gray>└</dark_gray> <dark_gray><hover:show_text:'%tiles%'>…and %count% more</hover></dark_gray> <dark_gray>•</dark_gray> <click:run_command:'/map list_all %id%'><gray>show all</gray></click>"
+
+    # A single line of the hidden tiles tooltip. %id% - map ID, %tile% - tile number
+    grid-tile-hover: "<aqua>#%id%</aqua> <gray>tile %tile%</gray>"
+
+    # Navigation of a multi-page list. %previous% and %next% - the buttons below, %page% - current page, %pages% - total pages
+    navigation: "\n%previous% <dark_gray>|</dark_gray> <gold>Page %page%/%pages%</gold> <dark_gray>|</dark_gray> %next%"
+    previous: "<click:run_command:'/map list %page%'><aqua><< Previous</aqua></click>"
+    previous-disabled: "<dark_gray><< Previous</dark_gray>"
+    next: "<click:run_command:'/map list %page%'><aqua>Next >></aqua></click>"
+    next-disabled: "<dark_gray>Next >></dark_gray>"
+
+    give-success: "<green>Successfully gave you the map!"
+    give-failed: "<red>Failed to give you the map!"
+
+    # Confirmation prompt. %id% - the map pending deletion
+    remove-confirm: "<yellow>Click <red><click:run_command:'/map list rmv_%id%'>Delete</click></red> again to confirm removing map #%id%."
+    remove-success: "<green>Successfully deleted the map!"
+    remove-failed: "<red>Failed to delete the map!"
+
+  # --- /map reload ---
+  reload:
+    desc: "Reload the plugin config"
+    long-desc: |-
+      Reload the plugin configuration from disk without restarting the server.
+
+      <gold><b>Permissions:</b></gold>
+      mapget.reload - Allows reloading the configuration. Granted to ops only by default
+
+    start: "<yellow>Reloading config..."
+    success: "<green>Successfully reloaded config!"
+
+  # --- /map remove ---
+  remove:
+    desc: "Remove one of your maps"
+    long-desc: |-
+      Remove one or more maps created by you.
+      The command must be repeated within 3 seconds to confirm the deletion.
+
+      <gold><b>Usage:</b></gold>
+      <aqua>/map remove <id></aqua> - Remove a map by ID
+      <aqua>/map remove <id1>,<id2>,...</aqua> - Remove multiple maps by ID
+      <aqua>/map remove <id1>-<id2></aqua> - Remove a range of maps by ID
+
+      <blue><b>Note:</b></blue> IDs, lists and ranges can be combined, e.g. <aqua>/map remove 1,2,3-5</aqua>
+
+    no-args: "<red>Incorrect number of arguments! Usage: <aqua>/map remove <id></aqua>"
+    invalid-range: "<red>Invalid range!"
+    invalid-id: "<red>Map ID must be a number (123), list of numbers (123,456) or range (123-456)!"
+    none-owned: "<red>You do not own any of the specified maps."
+
+    # Confirmation prompt. %args% - the arguments to repeat, %count% - maps to be removed
+    confirm: "<yellow>Run <red><click:run_command:'/map remove %args%'>/map remove %args%</click></red> again to confirm removing %count% maps."
+
+    # %removed% - maps deleted, %failed% - maps that could not be deleted
+    result: "<green>Successfully removed %removed% maps. Failed to remove %failed% maps."
+
+  # --- /map update ---
+  update:
+    desc: "Check for plugin updates"
+    long-desc: |-
+      Check whether a newer version of the plugin is available.
+      If an update exists, direct download links to GitHub and Modrinth are shown.
+
+      <gold><b>Permissions:</b></gold>
+      mapget.update - Allows checking for updates. Granted to ops only by default
+
+    checking: "<yellow>Checking for updates...</yellow>"
+    none: "<blue>You already use latest version!</blue>"
+
+    # Shown to players. %github% and %modrinth% - download links for the new version
+    available: "<green>Updates available!</green>\nYou can download it here: <aqua><click:open_url:'%github%'>[<white>Git</white><gray>Hub</gray>]</click></aqua> | <aqua><click:open_url:'%modrinth%'>[<green>Mod</green><white>rinth</white>]</click></aqua>"
+
+    # Shown to the console, which cannot click. %github% and %modrinth% - download links
+    available-console: "<green>Updates available!</green>\nYou can download it here: <aqua>GitHub: %github% | Modrinth: %modrinth%</aqua>"

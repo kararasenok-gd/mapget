@@ -52,7 +52,7 @@ A simple [Paper](https://papermc.io) plugin that turns any image into Minecraft 
 
 </details>
 
-Then restart the server. A `config.yml` file will be generated in `plugins/mapget/`.
+Then restart the server. A `config.yml` and a `messages.yml` file will be generated in `plugins/mapget/`.
 
 ## Usage
 
@@ -62,6 +62,7 @@ The plugin provides a single `/map` command with the following subcommands:
 |---------|-------------|------------|
 | `/map get <url> [args]` | Download and convert an image into map(s) | `mapget.get` (everyone by default) |
 | `/map list [page]` | List created maps | `mapget.get` |
+| `/map info [id]` | Information about map | — |
 | `/map remove` | Delete maps (with confirmation) | `mapget.get` |
 | `/map reload` | Reload the configuration | `mapget.reload` |
 | `/map update` | Check for plugin updates | `mapget.update` |
@@ -86,7 +87,7 @@ The plugin provides a single `/map` command with the following subcommands:
 
 ## Configuration
 
-After the first launch, a `config.yml` is generated in `plugins/mapget/`. Changes can be applied with `/map reload`.
+After the first launch, a `config.yml` and a `messages.yml` are generated in `plugins/mapget/`. Changes can be applied with `/map reload`.
 
 <details>
 <summary>Key settings</summary>
@@ -109,9 +110,15 @@ After the first launch, a `config.yml` is generated in `plugins/mapget/`. Change
 
 </details>
 
-All messages support the [MiniMessage](https://docs.advntr.dev/minimessage/format.html) format — preview them in the [web UI](https://webui.advntr.dev/).
-
 For the full annotated configuration, see [config.yml](src/main/resources/config.yml).
+
+### Messages
+
+Every player-facing message lives in `messages.yml`: command feedback, errors, help screens and the download failure reasons. The file has two sections: `global` for messages reused by several commands (permission denied, "only players", failed ownership checks, the map creation/loading errors) and `commands`, where messages are grouped by subcommand as `commands.<command name>.<string name>` — the `/map` command itself is `commands.map`.
+
+All of them use the [MiniMessage](https://docs.advntr.dev/minimessage/format.html) format — preview them in the [web UI](https://webui.advntr.dev/). Placeholders are written as `%name%` (for example `%id%`, `%count%`, `%args%`) and are documented next to every message. Removed or empty keys automatically fall back to the defaults bundled with the plugin, so deleting a line is always safe. When an update adds new messages, they are merged into your `messages.yml` on startup and on `/map reload` — the previous file is backed up to `backup/<timestamp>-messages.yml`, and your own texts and the file comments are kept. Messages are applied with `/map reload`, except the `/map` entry in the built-in `/help`, which needs a restart.
+
+For the full annotated message list, see [messages.yml](src/main/resources/messages.yml).
 
 ## Permissions
 

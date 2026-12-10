@@ -3,6 +3,7 @@
 
 # All messages are in MiniMessage format.
 # Use this for preview: https://webui.advntr.dev/
+# Player-facing texts (command feedback, errors, help) live in messages.yml.
 
 # --- Maps ---
 map:

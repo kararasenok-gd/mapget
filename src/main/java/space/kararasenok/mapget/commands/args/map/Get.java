@@ -5,14 +5,11 @@ import org.bukkit.entity.Player;
 import space.kararasenok.mapget.Mapget;
 import space.kararasenok.mapget.technical.Argument;
 import space.kararasenok.mapget.utils.Maps;
-import space.kararasenok.mapget.utils.MiniMessage;
 
 import java.sql.Connection;
 
 public class Get implements Argument {
     public static final String NAME = "get";
-    public static final String DESC = "Convert an image into a map";
-    public static final String LONGDESC = "Download an image from a URL and convert it into one or more in-game maps.\n\n<gold><b>Permissions:</b></gold>\nmapget.get - Allows creating maps. Granted to everyone by default\nmapget.temp - Allows creating temporary maps. Granted to ops by default\nmapget.bypass.size - Allows bypassing the map grid size limit\n\n<gold><b>Usage:</b></gold>\n<aqua>/map get <url> [crop] [temp] [size]</aqua> - Get one or more maps\n\n<blue><b>Note:</b></blue> Arguments can be passed as key:value pairs: <aqua>/map get <arg>:<value></aqua>\n<blue>Examples:</blue>\n<aqua>/map get https://...</aqua> - Get a single map\n<aqua>/map get https://... size:3x2</aqua> - Get a 3 by 2 map grid\n<aqua>/map get https://... sizeX:3 sizeY:2</aqua> - The same grid using separate sizes\n<blue>Argument aliases:</blue>\nurl = link = href = u\ncrop = trim = cut = c\ntemp = temporary = t\nsize = dimensions\nsizeX = width = x\nsizeY = height = y";
     public static final String PERMS = "mapget.get";
 
     private final Mapget plugin;
@@ -29,22 +26,24 @@ public class Get implements Argument {
     }
 
     @Override
-    public String description(boolean showLong) { return showLong ?  LONGDESC : DESC; }
+    public String description(boolean showLong) {
+        return plugin.messages().raw(showLong ? "commands.get.long-desc" : "commands.get.desc");
+    }
 
     @Override
     public void handler(CommandSender sender, String[] args) {
         if (!(sender instanceof Player)) {
-            sender.sendMessage(MiniMessage.deserialize("<red>Only players can execute this command!"));
+            plugin.messages().send(sender, "global.player-only");
             return;
         }
 
         if (!sender.hasPermission(PERMS)) {
-            sender.sendMessage(MiniMessage.deserialize("<red>You do not have permission to use this command!"));
+            plugin.messages().send(sender, "global.no-permission");
             return;
         }
 
         if (args.length < 2) {
-            sender.sendMessage(MiniMessage.deserialize("<red>Incorrect number of arguments! Check <aqua><click:run_command:'/map help get'>help</click></aqua> for right usage."));
+            plugin.messages().send(sender, "commands.get.no-args");
             return;
         }
 
@@ -71,14 +70,14 @@ public class Get implements Argument {
                     case "size", "dimensions" -> {
                         String[] dimensions = value.toLowerCase().split("x", -1);
                         if (dimensions.length != 2) {
-                            sender.sendMessage(MiniMessage.deserialize("<red>Size must have the format XxY, for example 3x2."));
+                            plugin.messages().send(sender, "commands.get.size-format");
                             return;
                         }
                         try {
                             sizeX = Integer.parseInt(dimensions[0]);
                             sizeY = Integer.parseInt(dimensions[1]);
                         } catch (NumberFormatException e) {
-                            sender.sendMessage(MiniMessage.deserialize("<red>Size must contain positive whole numbers."));
+                            plugin.messages().send(sender, "commands.get.size-numbers");
                             return;
                         }
                     }
@@ -97,17 +96,17 @@ public class Get implements Argument {
         }
 
         if (link == null) {
-            sender.sendMessage(MiniMessage.deserialize("<red>Failed to create map because link is empty!"));
+            plugin.messages().send(sender, "commands.get.no-url");
             return;
         }
 
         int maxGridSize = plugin.getConfig().getInt("map.maxGridSize", 5);
         if ((sizeX < 1 || sizeY < 1 || sizeX > maxGridSize || sizeY > maxGridSize) && !sender.hasPermission("mapget.bypass.size")) {
-            sender.sendMessage(MiniMessage.deserialize("<red>Map size must be between 1x1 and " + maxGridSize + "x" + maxGridSize + "."));
+            plugin.messages().send(sender, "commands.get.size-limit", "max", maxGridSize);
             return;
         }
 
-        sender.sendMessage(MiniMessage.deserialize("<gray>Creating map. Please wait..."));
+        plugin.messages().send(sender, "commands.get.creating");
 
         plugin.logger.info("Creating map...");
         plugin.logger.info("Data:");
@@ -123,7 +122,7 @@ public class Get implements Argument {
         try {
             return Integer.parseInt(value);
         } catch (NumberFormatException e) {
-            sender.sendMessage(MiniMessage.deserialize("<red>Size must contain positive whole numbers."));
+            plugin.messages().send(sender, "commands.get.size-numbers");
             return -1;
         }
     }

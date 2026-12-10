@@ -9,6 +9,7 @@ import space.kararasenok.mapget.commands.handlers.MapHandler;
 import space.kararasenok.mapget.technical.DatabaseColumn;
 import space.kararasenok.mapget.utils.Database;
 import space.kararasenok.mapget.utils.Maps;
+import space.kararasenok.mapget.utils.Messages;
 import space.kararasenok.mapget.utils.Updates;
 
 import java.io.File;
@@ -30,7 +31,12 @@ import javax.imageio.spi.IIORegistry;
 
 public final class Mapget extends JavaPlugin {
     private Connection conn;
+    private Messages messages;
     public final ComponentLogger logger = getComponentLogger();
+
+    public Messages messages() {
+        return messages;
+    }
 
     @Override
     public void onLoad() {
@@ -51,6 +57,7 @@ public final class Mapget extends JavaPlugin {
         List<Integer> supportedDataVersions = IntStream.rangeClosed(3953, 5136).boxed().toList();
 
         saveDefaultConfig();
+        messages = new Messages(this);
 
         try {
             File db = new File(getDataFolder(), "maps.db");
@@ -89,7 +96,7 @@ public final class Mapget extends JavaPlugin {
 
             commands.register(
                     "map",
-                    "mapget is a plugin that allows you to convert images into maps. For more information, see /map help.",
+                    messages.raw("commands.map.description"),
                     new MapHandler(this, conn));
         });
 
