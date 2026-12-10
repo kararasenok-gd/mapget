@@ -10,7 +10,7 @@ import java.awt.*;
 import java.awt.image.BufferedImage;
 
 public class StaticImageRenderer extends MapRenderer {
-    private final byte[] buffer;
+    private final Color[] buffer;
 
     public StaticImageRenderer(BufferedImage image) {
         super(false);
@@ -19,20 +19,20 @@ public class StaticImageRenderer extends MapRenderer {
         g.drawImage(image, 0, 0, 128, 128, null);
         g.dispose();
 
-        this.buffer = mapImageToBytes(resized);
+        this.buffer = mapImageToColors(resized);
     }
 
     @Override
     public void render(MapView view, MapCanvas canvas, Player player) {
         for (int x = 0; x < 128; x++) {
             for (int y = 0; y < 128; y++) {
-                canvas.setPixel(x, y, buffer[y * 128 + x]);
+                canvas.setPixelColor(x, y, buffer[y * 128 + x]);
             }
         }
     }
 
-    private byte[] mapImageToBytes(BufferedImage image) {
-        byte[] result = new byte[128 * 128];
+    private Color[] mapImageToColors(BufferedImage image) {
+        Color[] result = new Color[128 * 128];
 
         RGBColor[][] pixels = new RGBColor[128][128];
         for (int y = 0; y < 128; y++) {
@@ -44,10 +44,15 @@ public class StaticImageRenderer extends MapRenderer {
         for (int y = 0; y < 128; y++) {
             for (int x = 0; x < 128; x++) {
                 RGBColor oldColor = pixels[y][x];
-                byte mcByte = MapPalette.matchColor(oldColor.toColor());
-                result[y * 128 + x] = mcByte;
 
-                Color mcColor = MapPalette.getColor(mcByte);
+                if (oldColor.transparent) {
+                    result[y * 128 + x] = null;
+                    continue;
+                }
+
+                Color mcColor = MapPalette.getNearestColor(oldColor.toColor());
+                result[y * 128 + x] = mcColor;
+
                 int errR = oldColor.r - mcColor.getRed();
                 int errG = oldColor.g - mcColor.getGreen();
                 int errB = oldColor.b - mcColor.getBlue();
@@ -71,7 +76,8 @@ public class StaticImageRenderer extends MapRenderer {
 
     private static class RGBColor {
         int r, g, b;
-        RGBColor(Color c) { this.r = c.getRed(); this.g = c.getGreen(); this.b = c.getBlue(); }
+        boolean transparent;
+        RGBColor(Color c) { this.r = c.getRed(); this.g = c.getGreen(); this.b = c.getBlue(); this.transparent = c.getAlpha() < 128; }
         Color toColor() { return new Color(clamp(r), clamp(g), clamp(b)); }
         private int clamp(int val) { return Math.max(0, Math.min(255, val)); }
     }
