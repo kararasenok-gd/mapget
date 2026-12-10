@@ -2,6 +2,29 @@
 
 All notable changes to the `mapget` project are documented in this file.
 
+## [1.5.0] - 2026-12-11
+
+### Added
+- SSRF Protection
+- Redirects limitation
+- Auto deletion of "dead" files
+- WebP support
+- Information about map (`/map info`)
+- Map grids are now grouped in `/map list`
+- `messages.yml` with every player-facing message (command feedback, errors, help screens, failure reasons) in MiniMessage format and `%placeholder%` support; new messages are merged into the file automatically, the previous version is backed up to `backup/`
+
+### Changed
+- Commands descriptions (`/map help`)
+- `/map list` pagination now counts grids instead of individual maps
+- `/map reload` now also reloads `messages.yml`
+- `/map list` shows the real grid size of a single map instead of a hardcoded `1x1`
+
+### Fixed
+- `org.bukkit.map.MapPalette has been deprecated and marked for removal` when compiling
+- Redirects can bypass domain check
+- Missing `Content-Length` header can bypass size checks
+- `NullPointerException` when running `/map help` with an unknown command
+
 ## [1.4.2] - 2026-12-10
 
 ### Added
