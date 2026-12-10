@@ -34,7 +34,7 @@ public class Help implements Argument {
         StringBuilder sb = new StringBuilder();
 
         if (args.length == 1) {
-            sb.append("===== <b><aqua><hover:show_text:'haii :3'>MapGet help</hover></aqua></b> =====\n");
+            sb.append("===== <b><aqua><hover:show_text:'haii :3'>mapget help</hover></aqua></b> =====\n");
             sb.append("<gray><i>Click on command to view detailed info</i></gray>\n\n");
 
             for (Map.Entry<String, Argument> entry : argmap.entrySet()) {
@@ -47,7 +47,7 @@ public class Help implements Argument {
             String name = args[1];
             Argument cmdArg = argmap.get(name);
 
-            sb.append(String.format("===== <b><aqua><hover:show_text:'haii :3'>MapGet help - /map %s</hover></aqua></b> =====\n", name));
+            sb.append(String.format("===== <b><aqua><hover:show_text:'haii :3'>mapget help - /map %s</hover></aqua></b> =====\n", name));
             sb.append(cmdArg.description(true));
 
             if (!sb.toString().endsWith("\n")) { sb.append("\n"); }

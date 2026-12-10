@@ -109,7 +109,7 @@ public final class Mapget extends JavaPlugin {
                     logger.info("Download it here: https://github.com/kararasenok-gd/mapget/releases/tag/v{}", out.tag());
                     logger.info("Or here: https://modrinth.com/plugin/mapget/version/{}", out.tag());
                 } else {
-                    logger.info("Everything is fine. MapGet is running on latest version. Yippee :3");
+                    logger.info("Everything is fine. mapget is running on latest version. Yippee :3");
                 };
             });
         }
