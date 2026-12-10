@@ -19,8 +19,8 @@ import java.util.stream.Collectors;
 
 public class List implements Argument {
     public static final String NAME = "list";
-    public static final String DESC = "Shows your maps";
-    public static final String LONGDESC = "Show list of maps created by you. Also can help you get the map back if you lost it";
+    public static final String DESC = "List your maps";
+    public static final String LONGDESC = "Show a paginated list of maps created by you.\nEach entry has clickable actions to view the image, receive the map item back, or delete it — handy if you lost the map.\n\n<gold><b>Usage:</b></gold>\n<aqua>/map list</aqua> - Show the first page of your maps\n<aqua>/map list <page></aqua> - Show a specific page";
 
     private static final long CONFIRM_WINDOW_MS = 3000;
     private static final int MAPS_PER_PAGE = 10;

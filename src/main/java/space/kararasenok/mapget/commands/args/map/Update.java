@@ -9,8 +9,8 @@ import space.kararasenok.mapget.utils.Updates;
 
 public class Update implements Argument {
     public static final String NAME = "update";
-    public static final String DESC = "Check for updates";
-    public static final String LONGDESC = "Check for updates\n\n<gold><b>Permissions:</b></gold>\nmapget.update - Restrict access to command. By default available only for ops";
+    public static final String DESC = "Check for plugin updates";
+    public static final String LONGDESC = "Check whether a newer version of the plugin is available.\nIf an update exists, direct download links to GitHub and Modrinth are shown.\n\n<gold><b>Permissions:</b></gold>\nmapget.update - Allows checking for updates. Granted to ops only by default";
     public static final String PERMS = "mapget.update";
 
     private final Mapget plugin;

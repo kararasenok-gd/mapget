@@ -7,8 +7,8 @@ import space.kararasenok.mapget.technical.Argument;
 
 public class Reload implements Argument {
     public static final String NAME = "reload";
-    public static final String DESC = "Reloads the plugin";
-    public static final String LONGDESC = "Reloads plugin configuration\n\n<gold><b>Permissions:</b></gold>\nmapget.reload - Restrict updating cached configuration. By default available only for ops";
+    public static final String DESC = "Reload the plugin config";
+    public static final String LONGDESC = "Reload the plugin configuration from disk without restarting the server.\n\n<gold><b>Permissions:</b></gold>\nmapget.reload - Allows reloading the configuration. Granted to ops only by default";
     public static final String PERMS = "mapget.reload";
 
     private final Mapget plugin;

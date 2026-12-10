@@ -16,7 +16,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public class Remove implements Argument {
     public static final String NAME = "remove";
     public static final String DESC = "Remove one of your maps";
-    public static final String LONGDESC = "Removes a map created by you.\n\n<gold><b>Usage:</b></gold>\n<aqua>/map remove <id></aqua> - Remove a map by ID\n<aqua>/map remove <id1>,<id2>,...</aqua> - Remove multiple maps by ID\n<aqua>/map remove <id1>-<id2></aqua> - Remove a range of maps by ID\n\n<blue><b>Note:</b></blue> You can combine multiple IDs with ranges. Example: <aqua>/map remove 1,2,3-5</aqua>";
+    public static final String LONGDESC = "Remove one or more maps created by you.\nThe command must be repeated within 3 seconds to confirm the deletion.\n\n<gold><b>Usage:</b></gold>\n<aqua>/map remove <id></aqua> - Remove a map by ID\n<aqua>/map remove <id1>,<id2>,...</aqua> - Remove multiple maps by ID\n<aqua>/map remove <id1>-<id2></aqua> - Remove a range of maps by ID\n\n<blue><b>Note:</b></blue> IDs, lists and ranges can be combined, e.g. <aqua>/map remove 1,2,3-5</aqua>";
 
     private static final long CONFIRM_WINDOW_MS = 3000;
 

@@ -11,7 +11,7 @@ import java.util.Map;
 public class Help implements Argument {
     public static final String NAME = "help";
     public static final String DESC = "Show information about the commands";
-    public static final String LONGDESC = "Shows information about the commands.\n\n<gold><b>Usage:</b></gold>\n<aqua>/map help</aqua> - Show all available comamnds\n<aqua>/map help <command></aqua> - Show detailed information about command";
+    public static final String LONGDESC = "Show information about the plugin commands.\n\n<gold><b>Usage:</b></gold>\n<aqua>/map help</aqua> - Show all available commands\n<aqua>/map help <command></aqua> - Show detailed information about a command";
 
     private final Mapget plugin;
     private final MapHandler mapHandler;
