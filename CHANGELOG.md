@@ -14,11 +14,9 @@ All notable changes to the `mapget` project are documented in this file.
 
 ### Added
 - Image size limit bypass.
-- Support for Minecraft 26.3 and 26.4.
 
 ### Changed
 - Added `purpur` loader to the release workflow.
-- Plugin name lowercased (`mapget`).
 
 ## [1.4.0] — 2026-08-16
 
