@@ -57,6 +57,10 @@ connection:
   # Default: 8 MB
   maxSize: 8
 
+  # Maximum number of redirects. High values ​​are not recommended.
+  # Default: 5
+  maxRedirects: 5
+
   whitelist:
     # List of allowed domains.
     # Add "*" to disable it.

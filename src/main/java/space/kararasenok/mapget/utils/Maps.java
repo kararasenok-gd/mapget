@@ -291,6 +291,7 @@ public class Maps {
             throws IOException {
         String[] allowedDomains = plugin.getConfig().getStringList("connection.whitelist.domains").toArray(new String[0]);
         boolean actAsBlacklist = plugin.getConfig().getBoolean("connection.whitelist.actAsBlacklist");
+        int MAX_REDIRECTS = Math.max(1, plugin.getConfig().getInt("connection.maxRedirects"));
 
         URI currentUri = URI.create(url);
         for (int redirect = 0; redirect <= MAX_REDIRECTS; redirect++) {
@@ -369,8 +370,6 @@ public class Maps {
 
         throw new IOException("Too many redirects (limit is " + MAX_REDIRECTS + ")");
     }
-
-    private static final int MAX_REDIRECTS = 5;
 
     private static boolean isForbiddenAddress(InetAddress address) {
         return address.isAnyLocalAddress()
