@@ -43,6 +43,12 @@ map:
   # Default: true
   tryToRecover: true
 
+  # Delete files in the 'images' folder that no map in the database points to.
+  # Runs once at startup, after the maps are restored. Leftovers from temp maps
+  # or interrupted downloads are removed this way.
+  # Default: true
+  cleanupUnusedFiles: true
+
 # --- Network ---
 connection:
   # Timeout for establishing a URL connection, in milliseconds.

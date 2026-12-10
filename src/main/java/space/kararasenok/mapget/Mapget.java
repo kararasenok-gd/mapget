@@ -93,8 +93,19 @@ public final class Mapget extends JavaPlugin {
             Bukkit.getScheduler().runTaskLater(this, () -> {
                 logger.info("Restoring images...");
                 long restoreStart = Instant.now().toEpochMilli();
-                int loaded = new Maps(this, conn, logger, getDataFolder()).loadSaved();
+                Maps maps = new Maps(this, conn, logger, getDataFolder());
+                int loaded = maps.loadSaved();
                 logger.info("Successfully loaded {} images in {} ms!", loaded, Instant.now().toEpochMilli() - restoreStart);
+
+                if (getConfig().getBoolean("map.cleanupUnusedFiles", true)) {
+                    Maps.CleanupResult cleanup = maps.cleanupUnusedFiles();
+                    if (cleanup.deletedFiles() > 0) {
+                        logger.info("Cleaned up {} unused file(s), freed {} KB",
+                                cleanup.deletedFiles(), Math.round((double) cleanup.freedBytes() / 1024.0 * 10.0) / 10.0);
+                    } else {
+                        logger.info("No unused files found.");
+                    }
+                }
             }, 20L);
         }
 

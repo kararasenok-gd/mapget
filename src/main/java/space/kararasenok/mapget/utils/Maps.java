@@ -287,6 +287,58 @@ public class Maps {
         return 0;
     }
 
+    public record CleanupResult(int deletedFiles, long freedBytes) {}
+
+    /**
+     * Deletes files in the 'images' folder that are not referenced by any row in the database.
+     * Typical leftovers: maps created with temp:true, interrupted creations,
+     * rows removed by hand or files orphaned after hash-based deduplication.
+     */
+    public CleanupResult cleanupUnusedFiles() {
+        if (plugin.getConfig().getBoolean("map.temp", false)) {
+            return new CleanupResult(0, 0);
+        }
+
+        File imagesFolder = new File(folder, "images");
+        File[] files = imagesFolder.listFiles(File::isFile);
+        if (files == null || files.length == 0) {
+            return new CleanupResult(0, 0);
+        }
+
+        Set<String> usedPaths = new HashSet<>();
+        try (Statement s = conn.createStatement(); ResultSet rs = s.executeQuery("SELECT local_path FROM maps")) {
+            while (rs.next()) {
+                String path = rs.getString("local_path");
+                if (path != null) usedPaths.add(normalizePath(path));
+            }
+        } catch (SQLException e) {
+            logger.error("Database error in cleanupUnusedFiles, skipping cleanup: {}", e.getMessage());
+            return new CleanupResult(0, 0);
+        }
+
+        int deleted = 0;
+        long freed = 0;
+        for (File file : files) {
+            String relative = normalizePath(folder.toPath().relativize(file.toPath()).toString());
+            if (usedPaths.contains(relative)) continue;
+
+            long size = file.length();
+            if (file.delete()) {
+                deleted++;
+                freed += size;
+                logger.debug("Deleted unused file: {}", relative);
+            } else {
+                logger.warn("Failed to delete unused file: {}", file.getAbsolutePath());
+            }
+        }
+
+        return new CleanupResult(deleted, freed);
+    }
+
+    private static String normalizePath(String path) {
+        return path.replace('\\', '/').replaceFirst("^\\./", "");
+    }
+
     private BufferedImage downloadImage(String url, int timeout, int readTimeout, int maxSizeBytes)
             throws IOException {
         String[] allowedDomains = plugin.getConfig().getStringList("connection.whitelist.domains").toArray(new String[0]);
