@@ -25,13 +25,28 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.IntStream;
 
+import javax.imageio.ImageIO;
+import javax.imageio.spi.IIORegistry;
+
 public final class Mapget extends JavaPlugin {
     private Connection conn;
     public final ComponentLogger logger = getComponentLogger();
 
     @Override
+    public void onLoad() {
+        try {
+            IIORegistry registry = IIORegistry.getDefaultInstance();
+            registry.registerServiceProvider(
+                    new com.twelvemonkeys.imageio.plugins.webp.WebPImageReaderSpi());
+            ImageIO.setUseCache(false);
+        } catch (Throwable t) {
+            getLogger().warning("WebP support unavailable: " + t.getMessage());
+        }
+    }
+
+    @Override
     public void onEnable() {
-//        logger.info("Loading plugin...");
+        // logger.info("Loading plugin...");
         long startTime = Instant.now().toEpochMilli();
         List<Integer> supportedDataVersions = IntStream.rangeClosed(3953, 5136).boxed().toList();
 
@@ -49,9 +64,9 @@ public final class Mapget extends JavaPlugin {
                             new DatabaseColumn("local_path", "TEXT", "NOT NULL"),
                             new DatabaseColumn("url", "TEXT", "NOT NULL"),
                             new DatabaseColumn("hash", "TEXT"),
-                            new DatabaseColumn("params", "TEXT") // format: "<param>:<value> <param>:<value> ...". Identical to "/map get" args
-                    )
-            );
+                            new DatabaseColumn("params", "TEXT") // format: "<param>:<value> <param>:<value> ...".
+                                                                 // Identical to "/map get" args
+                    ));
 
             if (databaseExisted && database.requiresSynchronization(schema) && !backupDatabase(db)) {
                 logger.error("Database schema migration cancelled because the backup could not be created.");
@@ -75,8 +90,7 @@ public final class Mapget extends JavaPlugin {
             commands.register(
                     "map",
                     "mapget is a plugin that allows you to convert images into maps. For more information, see /map help.",
-                    new MapHandler(this, conn)
-            );
+                    new MapHandler(this, conn));
         });
 
         File fld = new File(getDataFolder(), "images");
@@ -95,13 +109,15 @@ public final class Mapget extends JavaPlugin {
                 long restoreStart = Instant.now().toEpochMilli();
                 Maps maps = new Maps(this, conn, logger, getDataFolder());
                 int loaded = maps.loadSaved();
-                logger.info("Successfully loaded {} images in {} ms!", loaded, Instant.now().toEpochMilli() - restoreStart);
+                logger.info("Successfully loaded {} images in {} ms!", loaded,
+                        Instant.now().toEpochMilli() - restoreStart);
 
                 if (getConfig().getBoolean("map.cleanupUnusedFiles", true)) {
                     Maps.CleanupResult cleanup = maps.cleanupUnusedFiles();
                     if (cleanup.deletedFiles() > 0) {
                         logger.info("Cleaned up {} unused file(s), freed {} KB",
-                                cleanup.deletedFiles(), Math.round((double) cleanup.freedBytes() / 1024.0 * 10.0) / 10.0);
+                                cleanup.deletedFiles(),
+                                Math.round((double) cleanup.freedBytes() / 1024.0 * 10.0) / 10.0);
                     } else {
                         logger.info("No unused files found.");
                     }
@@ -117,11 +133,13 @@ public final class Mapget extends JavaPlugin {
             Updates.checkUpdates(this, getConfig().getBoolean("updates.beta", false)).thenAccept(out -> {
                 if (out.hasUpdates()) {
                     logger.info("New update is available!");
-                    logger.info("Download it here: https://github.com/kararasenok-gd/mapget/releases/tag/v{}", out.tag());
+                    logger.info("Download it here: https://github.com/kararasenok-gd/mapget/releases/tag/v{}",
+                            out.tag());
                     logger.info("Or here: https://modrinth.com/plugin/mapget/version/{}", out.tag());
                 } else {
                     logger.info("Everything is fine. mapget is running on latest version. Yippee :3");
-                };
+                }
+                ;
             });
         }
 
@@ -129,8 +147,11 @@ public final class Mapget extends JavaPlugin {
         if (!supportedDataVersions.contains(serverVersion)) {
             String serverVersionToDisplay = getServer().getMinecraftVersion();
 
-            logger.warn("Version {} has not been tested. You can continue using the plugin, but be prepared for it to have bugs or not work at all.",  serverVersionToDisplay);
-            logger.warn("If you encounter a problem, please report it here: https://github.com/kararasenok-gd/mapget/issues/");
+            logger.warn(
+                    "Version {} has not been tested. You can continue using the plugin, but be prepared for it to have bugs or not work at all.",
+                    serverVersionToDisplay);
+            logger.warn(
+                    "If you encounter a problem, please report it here: https://github.com/kararasenok-gd/mapget/issues/");
         }
 
         long enableTime = Instant.now().toEpochMilli() - startTime;
@@ -158,8 +179,8 @@ public final class Mapget extends JavaPlugin {
 
     @Override
     public void onDisable() {
-//        logger.info("Disabling...");
-        long start =  Instant.now().toEpochMilli();
+        // logger.info("Disabling...");
+        long start = Instant.now().toEpochMilli();
         try {
             if (conn != null && !conn.isClosed()) {
                 conn.close();

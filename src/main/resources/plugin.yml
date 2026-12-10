@@ -6,6 +6,9 @@ authors: [ kararasenok-gd ]
 main: space.kararasenok.mapget.Mapget
 api-version: '26.1'
 
+libraries:
+  - com.twelvemonkeys.imageio:imageio-webp:3.12.0
+
 permissions:
   mapget.reload:
     description: Allows access to the /map reload command

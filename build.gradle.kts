@@ -12,6 +12,7 @@ repositories {
 
 dependencies {
     compileOnly("io.papermc.paper:paper-api:26.2.build.+")
+    compileOnly("com.twelvemonkeys.imageio:imageio-webp:3.12.0")
 }
 
 java {
