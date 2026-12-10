@@ -67,6 +67,12 @@ connection:
   # Default: 5
   maxRedirects: 5
 
+  # SSRF protection: refuse to download from loopback, private (LAN), link-local
+  # (e.g. 169.254.169.254 cloud metadata) and other non-public addresses.
+  # Only disable it if you intentionally serve images from your internal network.
+  # Default: true
+  blockInternalAddresses: true
+
   whitelist:
     # List of allowed domains.
     # Add "*" to disable it.

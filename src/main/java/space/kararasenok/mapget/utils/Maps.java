@@ -344,6 +344,7 @@ public class Maps {
         String[] allowedDomains = plugin.getConfig().getStringList("connection.whitelist.domains").toArray(new String[0]);
         boolean actAsBlacklist = plugin.getConfig().getBoolean("connection.whitelist.actAsBlacklist");
         int MAX_REDIRECTS = Math.max(1, plugin.getConfig().getInt("connection.maxRedirects"));
+        boolean blockInternalAddresses = plugin.getConfig().getBoolean("connection.blockInternalAddresses", true);
 
         URI currentUri = URI.create(url);
         for (int redirect = 0; redirect <= MAX_REDIRECTS; redirect++) {
@@ -369,7 +370,7 @@ public class Maps {
             // This also catches tricks like "0177.0.0.1", "2130706433" or DNS names resolving to internal IPs.
             try {
                 for (InetAddress address : InetAddress.getAllByName(currentUri.getHost())) {
-                    if (isForbiddenAddress(address)) {
+                    if (blockInternalAddresses && isForbiddenAddress(address)) {
                         throw new IOException("Host resolves to a forbidden (internal) address: " + address.getHostAddress());
                     }
                 }
