@@ -354,6 +354,11 @@ public class Maps {
                 }
 
                 int contentLength = connection.getContentLength();
+                // TODO: Check it somehow differently
+                if (contentLength <= 0) {
+                    throw new IOException("Unable to verify the file size (the Content-Length header is missing or cannot be retrieved).");
+                }
+                
                 if (contentLength > maxSizeBytes) {
                     throw new ImageTooLargeException(
                             "<red>Image is too big (" + Math.round((double) contentLength / 1024 / 1024 * 100.0) / 100.0
