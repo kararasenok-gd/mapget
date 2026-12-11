@@ -136,7 +136,7 @@ jobs:
           echo "" >> changelog_body.md
 
           if [ -n "$PREV_TAG" ]; then
-            echo "**Full Changelog**: [\`$PREV_TAG...v$VERSION\`]($REPO_URL/compare/$PREV_TAG...v$VERSION)" >> changelog_body.md
+            echo "**Commits**: [\`$PREV_TAG...v$VERSION\`]($REPO_URL/compare/$PREV_TAG...v$VERSION)" >> changelog_body.md
           fi
 
           {
