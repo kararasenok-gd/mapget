@@ -1,0 +1,57 @@
+name: Bug report
+description: Report a reproducible problem with mapget.
+title: "bug: "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        Before submitting, check whether this problem has already been reported.
+  - type: input
+    id: plugin-version
+    attributes:
+      label: mapget version
+      description: The plugin version shown in the server log or plugin information.
+      placeholder: 1.5.0
+    validations:
+      required: true
+  - type: input
+    id: server-version
+    attributes:
+      label: Server software and version
+      description: Include the server software (Paper, Purpur, etc.) and Minecraft version.
+      placeholder: Paper 26.2
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: List the steps and command(s) that trigger the problem.
+      placeholder: |
+        1. Run ...
+        2. Use ...
+        3. Observe ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: false
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+    validations:
+      required: false
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs or screenshots
+      description: Paste relevant console output. Remove IPs, tokens, and other private information.
+      render: text
+    validations:
+      required: false

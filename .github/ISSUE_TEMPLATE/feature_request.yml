@@ -1,0 +1,20 @@
+name: Feature request
+description: Suggest an improvement or a new feature.
+title: "feature: "
+labels:
+  - enhancement
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would this solve?
+      description: Describe the use case or limitation behind the request.
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed solution
+      description: Explain what you would like mapget to do.
+    validations:
+      required: true

@@ -23,11 +23,11 @@ A simple [Paper](https://papermc.io) plugin that turns any image into Minecraft 
 
 `✅` — supported · `⚠️` — not tested · `❌` — not supported
 
-| Version | Support |
-|---------|---------|
-| 1.20.X  | ❌      |
-| 1.21.X  | ✅      |
-| 26.X    | ✅      |
+| Version   | Support        |
+| --------- | -------------- |
+| 1.20.X    | ❌             |
+| 1.21.X    | ⚠️ since 1.3.0 |
+| 26.1–26.4 | ✅             |
 
 ## Installation
 
@@ -58,15 +58,15 @@ Then restart the server. A `config.yml` and a `messages.yml` file will be genera
 
 The plugin provides a single `/map` command with the following subcommands:
 
-| Command | Description | Permission |
-|---------|-------------|------------|
+| Command                 | Description                               | Permission                         |
+| ----------------------- | ----------------------------------------- | ---------------------------------- |
 | `/map get <url> [args]` | Download and convert an image into map(s) | `mapget.get` (everyone by default) |
-| `/map list [page]` | List created maps | `mapget.get` |
-| `/map info [id]` | Information about map | — |
-| `/map remove` | Delete maps (with confirmation) | `mapget.get` |
-| `/map reload` | Reload the configuration | `mapget.reload` |
-| `/map update` | Check for plugin updates | `mapget.update` |
-| `/map help` | Show help | — |
+| `/map list [page]`      | List created maps                         | `mapget.get`                       |
+| `/map info [id]`        | Information about map                     | —                                  |
+| `/map remove`           | Delete maps (with confirmation)           | `mapget.get`                       |
+| `/map reload`           | Reload the configuration                  | `mapget.reload`                    |
+| `/map update`           | Check for plugin updates                  | `mapget.update`                    |
+| `/map help`             | Show help                                 | —                                  |
 
 `/map get` accepts inline arguments in `arg:<value>` form:
 
@@ -76,14 +76,14 @@ The plugin provides a single `/map` command with the following subcommands:
 /map get https://example.com/image.png sizeX:3 sizeY:2
 ```
 
-| Argument | Aliases | Description |
-|----------|---------|-------------|
-| `url` | `link`, `href`, `u` | Image URL |
-| `crop` | `trim`, `cut`, `c` | Crop the image instead of resizing it to 1:1 |
-| `temp` | `temporary`, `t` | Create a temporary map (requires `allowTemporaryMaps` or the `mapget.temp` permission) |
-| `size` | `dimensions` | Grid size, `<width>x<height>` (limited by `maxGridSize`) |
-| `sizeX` | `width`, `x` | Grid width |
-| `sizeY` | `height`, `y` | Grid height |
+| Argument | Aliases             | Description                                                                            |
+| -------- | ------------------- | -------------------------------------------------------------------------------------- |
+| `url`    | `link`, `href`, `u` | Image URL                                                                              |
+| `crop`   | `trim`, `cut`, `c`  | Crop the image instead of resizing it to 1:1                                           |
+| `temp`   | `temporary`, `t`    | Create a temporary map (requires `allowTemporaryMaps` or the `mapget.temp` permission) |
+| `size`   | `dimensions`        | Grid size, `<width>x<height>` (limited by `maxGridSize`)                               |
+| `sizeX`  | `width`, `x`        | Grid width                                                                             |
+| `sizeY`  | `height`, `y`       | Grid height                                                                            |
 
 ## Configuration
 
@@ -92,21 +92,21 @@ After the first launch, a `config.yml` and a `messages.yml` are generated in `pl
 <details>
 <summary>Key settings</summary>
 
-| Setting | Default | Description |
-|---------|---------|-------------|
-| `map.temp` | `false` | Store maps only in RAM (cleared on restart) instead of the database |
-| `map.name` | `<gold>Image #%id%` | Default map name (supports `%id%`) |
-| `map.lore` | `<gray>Created by <aqua>%player%...` | Default map lore (supports `%id%`, `%player%`, `%url%`, `%timestamp%`) |
-| `map.cropDefault` | `false` | Crop images by default instead of resizing |
-| `map.maxGridSize` | `5` | Maximum width/height accepted by `size:<w>x<h>` |
-| `map.allowTemporaryMaps` | `false` | Allow temporary maps via `temp:<true/false>` |
-| `map.tryToRecover` | `true` | Re-download images missing from local storage |
-| `connection.timeout` / `connection.readTimeout` | `5000` / `10000` | Network timeouts in milliseconds |
-| `connection.maxSize` | `8` | Maximum downloaded file size in MB |
-| `connection.whitelist.domains` | `["*"]` | Allowed domains (`*` disables the whitelist) |
-| `connection.whitelist.actAsBlacklist` | `false` | Turn the domain list into a blacklist |
-| `timestamp.format` / `timestamp.utcOffset` | `yyyy-MM-dd HH:mm:ssXXX` / `+00:00` | `%timestamp%` placeholder formatting |
-| `updates.check` / `updates.beta` | `true` / `false` | Update checking and beta channel |
+| Setting                                         | Default                              | Description                                                            |
+| ----------------------------------------------- | ------------------------------------ | ---------------------------------------------------------------------- |
+| `map.temp`                                      | `false`                              | Store maps only in RAM (cleared on restart) instead of the database    |
+| `map.name`                                      | `<gold>Image #%id%`                  | Default map name (supports `%id%`)                                     |
+| `map.lore`                                      | `<gray>Created by <aqua>%player%...` | Default map lore (supports `%id%`, `%player%`, `%url%`, `%timestamp%`) |
+| `map.cropDefault`                               | `false`                              | Crop images by default instead of resizing                             |
+| `map.maxGridSize`                               | `5`                                  | Maximum width/height accepted by `size:<w>x<h>`                        |
+| `map.allowTemporaryMaps`                        | `false`                              | Allow temporary maps via `temp:<true/false>`                           |
+| `map.tryToRecover`                              | `true`                               | Re-download images missing from local storage                          |
+| `connection.timeout` / `connection.readTimeout` | `5000` / `10000`                     | Network timeouts in milliseconds                                       |
+| `connection.maxSize`                            | `8`                                  | Maximum downloaded file size in MB                                     |
+| `connection.whitelist.domains`                  | `["*"]`                              | Allowed domains (`*` disables the whitelist)                           |
+| `connection.whitelist.actAsBlacklist`           | `false`                              | Turn the domain list into a blacklist                                  |
+| `timestamp.format` / `timestamp.utcOffset`      | `yyyy-MM-dd HH:mm:ssXXX` / `+00:00`  | `%timestamp%` placeholder formatting                                   |
+| `updates.check` / `updates.beta`                | `true` / `false`                     | Update checking and beta channel                                       |
 
 </details>
 
@@ -122,16 +122,17 @@ For the full annotated message list, see [messages.yml](src/main/resources/messa
 
 ## Permissions
 
-| Permission | Default | Description |
-|------------|---------|-------------|
-| `mapget.get` | everyone | Access to `/map get` |
-| `mapget.temp` | op | Create temporary maps even when disabled in config |
-| `mapget.reload` | op | Access to `/map reload` |
-| `mapget.update` | op | Access to `/map update` |
-| `mapget.bypass.ownership` | — | Bypass map ownership checks |
-| `mapget.bypass.size` | — | Bypass the `maxGridSize` limit |
-| `mapget.bypass` | — | Bypass all mapget restrictions (parent of the above) |
-| `mapget.*` | — | All permissions |
+| Permission                | Default  | Description                                          |
+| ------------------------- | -------- | ---------------------------------------------------- |
+| `mapget.get`              | everyone | Access to `/map get`                                 |
+| `mapget.temp`             | op       | Create temporary maps even when disabled in config   |
+| `mapget.reload`           | op       | Access to `/map reload`                              |
+| `mapget.update`           | op       | Access to `/map update`                              |
+| `mapget.bypass.ownership` | —        | Bypass map ownership checks                          |
+| `mapget.bypass.size`      | —        | Bypass the `maxGridSize` limit                       |
+| `mapget.info.uuid`        | op       | Show the map creator's full UUID in `/map info`      |
+| `mapget.bypass`           | —        | Bypass all mapget restrictions (parent of the above) |
+| `mapget.*`                | —        | All permissions                                      |
 
 ## Building
 
