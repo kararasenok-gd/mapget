@@ -2,6 +2,14 @@
 
 All notable changes to the `mapget` project are documented in this file.
 
+## [1.5.1] - 2026-12-13
+
+### Added
+- bStats (idk why, but why not?)
+
+### Removed
+- 1.21.X from supported versions list
+
 ## [1.5.0] - 2026-12-11
 
 ### Added
