@@ -112,3 +112,7 @@ updates:
   # Beta versions may contain bugs, but receive new features earlier.
   # Default: false
   beta: false
+
+# --- bStats Metrics ---
+metrics:
+  enabled: true

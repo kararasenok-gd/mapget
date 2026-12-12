@@ -93,7 +93,9 @@ public final class Mapget extends JavaPlugin {
             return;
         }
 
-        metrics = new Metrics(this, 36027);
+        if (getConfig().getBoolean("metrics.enabled", true)) {
+            metrics = new Metrics(this, 36027);
+        }
 
         getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event -> {
             final Commands commands = event.registrar();
