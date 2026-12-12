@@ -2,6 +2,11 @@
 
 All notable changes to the `mapget` project are documented in this file.
 
+## [1.5.2] - 2026-12-13
+
+### Added
+- Ability to disable bStats metrics (i forgor 💀)
+
 ## [1.5.1] - 2026-12-13
 
 ### Added
