@@ -54,7 +54,7 @@ public final class Mapget extends JavaPlugin {
     public void onEnable() {
         // logger.info("Loading plugin...");
         long startTime = Instant.now().toEpochMilli();
-        List<Integer> supportedDataVersions = IntStream.rangeClosed(3953, 5136).boxed().toList();
+        List<Integer> supportedDataVersions = IntStream.rangeClosed(4786, 5136).boxed().toList();
 
         saveDefaultConfig();
         messages = new Messages(this);
