@@ -1,5 +1,6 @@
 package space.kararasenok.mapget;
 
+import org.bstats.bukkit.Metrics;
 import io.papermc.paper.command.brigadier.Commands;
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
 import net.kyori.adventure.text.logger.slf4j.ComponentLogger;
@@ -32,6 +33,7 @@ import javax.imageio.spi.IIORegistry;
 public final class Mapget extends JavaPlugin {
     private Connection conn;
     private Messages messages;
+    private Metrics metrics;
     public final ComponentLogger logger = getComponentLogger();
 
     public Messages messages() {
@@ -90,6 +92,8 @@ public final class Mapget extends JavaPlugin {
             logger.error("Failed to connect to database! Error: {}", e.getMessage());
             return;
         }
+
+        metrics = new Metrics(this, 36027);
 
         getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event -> {
             final Commands commands = event.registrar();
@@ -188,6 +192,10 @@ public final class Mapget extends JavaPlugin {
     public void onDisable() {
         // logger.info("Disabling...");
         long start = Instant.now().toEpochMilli();
+        if (metrics != null) {
+            metrics.shutdown();
+        }
+
         try {
             if (conn != null && !conn.isClosed()) {
                 conn.close();
