@@ -186,26 +186,27 @@ jobs:
           JAR_PATH: ${{ steps.plugin_file.outputs.JAR_PATH }}
           JAR_NAME: ${{ steps.plugin_file.outputs.JAR_NAME }}
         run: |
-          SAFE_CHANGELOG=$(echo "$CHANGELOG" | jq -aRs .)
+          set -euo pipefail
 
-          DATA_JSON=$(cat <<EOF
-          {
-            "name": "mapget v$VERSION",
-            "version_number": "$VERSION",
-            "changelog": $SAFE_CHANGELOG,
-            "game_versions": ["26.1", "26.1.1", "26.1.2", "26.2", "26.3", "26.4"],
-            "loaders": ["paper", "purpur"],
-            "project_id": "$PROJECT_ID",
-            "file_parts": ["file_0"],
-            "dependencies": [],
-            "version_type": "release",
-            "featured": true
-          }
-          EOF
-          )
+          DATA_JSON=$(jq -n \
+            --arg version "$VERSION" \
+            --arg changelog "$CHANGELOG" \
+            --arg project_id "$PROJECT_ID" \
+            '{
+              name: ("mapget v" + $version),
+              version_number: $version,
+              changelog: $changelog,
+              game_versions: ["26.1", "26.1.1", "26.1.2", "26.2", "26.3", "26.4"],
+              loaders: ["paper", "purpur"],
+              project_id: $project_id,
+              file_parts: ["file_0"],
+              dependencies: [],
+              version_type: "release",
+              featured: true
+            }')
 
-          curl -X POST 'https://api.modrinth.com/v2/version' \
+          curl --fail-with-body --silent --show-error -X POST 'https://api.modrinth.com/v2/version' \
             --header "User-Agent: kararasenok-gd/mapget/$VERSION (kararasenok.space)" \
             --header "Authorization: $MODRINTH_TOKEN" \
-            --form "data=$DATA_JSON" \
+            --form-string "data=$DATA_JSON" \
             --form "file_0=@$JAR_PATH;type=application/java-archive"
