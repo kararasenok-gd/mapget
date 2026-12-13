@@ -75,6 +75,7 @@ commands:
       mapget.get - Allows creating maps. Granted to everyone by default
       mapget.temp - Allows creating temporary maps. Granted to ops by default
       mapget.bypass.size - Allows bypassing the map grid size limit
+      mapget.bypass.ratelimit - Allows bypassing the request cooldown
 
       <gold><b>Usage:</b></gold>
       <aqua>/map get <url> [crop] [temp] [size]</aqua> - Get one or more maps
@@ -99,6 +100,9 @@ commands:
 
     # %max% - the map.maxGridSize setting
     size-limit: "<red>Map size must be between 1x1 and %max%x%max%."
+
+    # %seconds% - remaining cooldown in seconds
+    cooldown: "<red>Please wait %seconds% second(s) before requesting another map."
 
     # %size% and %limit% - image size and connection.maxSize, both in MB
     image-too-large: "<red>Image is too big (%size% MB > %limit% MB)."

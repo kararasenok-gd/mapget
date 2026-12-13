@@ -35,6 +35,11 @@ map:
   # Default: 5
   maxGridSize: 5
 
+  # Minimum time in seconds between /map get requests by the same player.
+  # Set to 0 to disable the limit. Players with mapget.bypass.ratelimit bypass it.
+  # Default: 10
+  requestCooldownSeconds: 10
+
   # Allow temporary maps through /map get <url> temp:<true/false>.
   # Players with mapget.temp permission bypass this setting.
   # Default: false

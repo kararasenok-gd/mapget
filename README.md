@@ -99,6 +99,7 @@ After the first launch, a `config.yml` and a `messages.yml` are generated in `pl
 | `map.lore`                                      | `<gray>Created by <aqua>%player%...` | Default map lore (supports `%id%`, `%player%`, `%url%`, `%timestamp%`) |
 | `map.cropDefault`                               | `false`                              | Crop images by default instead of resizing                             |
 | `map.maxGridSize`                               | `5`                                  | Maximum width/height accepted by `size:<w>x<h>`                        |
+| `map.requestCooldownSeconds`                    | `10`                                 | Minimum time between `/map get` requests per player; `0` disables it   |
 | `map.allowTemporaryMaps`                        | `false`                              | Allow temporary maps via `temp:<true/false>`                           |
 | `map.tryToRecover`                              | `true`                               | Re-download images missing from local storage                          |
 | `connection.timeout` / `connection.readTimeout` | `5000` / `10000`                     | Network timeouts in milliseconds                                       |
@@ -130,6 +131,7 @@ For the full annotated message list, see [messages.yml](src/main/resources/messa
 | `mapget.update`           | op       | Access to `/map update`                              |
 | `mapget.bypass.ownership` | —        | Bypass map ownership checks                          |
 | `mapget.bypass.size`      | —        | Bypass the `maxGridSize` limit                       |
+| `mapget.bypass.ratelimit` | —        | Bypass the `/map get` request cooldown               |
 | `mapget.info.uuid`        | op       | Show the map creator's full UUID in `/map info`      |
 | `mapget.bypass`           | —        | Bypass all mapget restrictions (parent of the above) |
 | `mapget.*`                | —        | All permissions                                      |

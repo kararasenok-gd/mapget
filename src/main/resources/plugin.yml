@@ -36,6 +36,7 @@ permissions:
     children:
       mapget.bypass.ownership: true
       mapget.bypass.size: true
+      mapget.bypass.ratelimit: true
 
   mapget.bypass.ownership:
     description: Allows to bypass ownership checks
@@ -43,6 +44,10 @@ permissions:
 
   mapget.bypass.size:
     description: Allows to bypass maxGridSize limit
+    default: false
+
+  mapget.bypass.ratelimit:
+    description: Allows to bypass the /map get request cooldown
     default: false
 
   mapget.*:

@@ -5,6 +5,7 @@ import org.bukkit.entity.Player;
 import space.kararasenok.mapget.Mapget;
 import space.kararasenok.mapget.technical.Argument;
 import space.kararasenok.mapget.utils.Maps;
+import space.kararasenok.mapget.utils.MapRequestLimiter;
 
 import java.sql.Connection;
 
@@ -14,6 +15,7 @@ public class Get implements Argument {
 
     private final Mapget plugin;
     private final Connection conn;
+    private final MapRequestLimiter requestLimiter = new MapRequestLimiter();
 
     public Get(Mapget plugin, Connection conn) {
         this.plugin = plugin;
@@ -104,6 +106,15 @@ public class Get implements Argument {
         if ((sizeX < 1 || sizeY < 1 || sizeX > maxGridSize || sizeY > maxGridSize) && !sender.hasPermission("mapget.bypass.size")) {
             plugin.messages().send(sender, "commands.get.size-limit", "max", maxGridSize);
             return;
+        }
+
+        if (!sender.hasPermission("mapget.bypass.ratelimit")) {
+            int cooldownSeconds = Math.max(0, plugin.getConfig().getInt("map.requestCooldownSeconds", 10));
+            long remainingSeconds = requestLimiter.tryAcquire(((Player) sender).getUniqueId(), cooldownSeconds);
+            if (remainingSeconds > 0) {
+                plugin.messages().send(sender, "commands.get.cooldown", "seconds", remainingSeconds);
+                return;
+            }
         }
 
         plugin.messages().send(sender, "commands.get.creating");
