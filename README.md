@@ -2,6 +2,7 @@
 
 [![wakatime](https://wakatime.com/badge/user/d0f907bb-6f68-432d-b241-cfa014b3ae15/project/ae13d3cf-89ac-4454-a7bf-d3b4b140288d.svg)](https://wakatime.com/badge/user/d0f907bb-6f68-432d-b241-cfa014b3ae15/project/ae13d3cf-89ac-4454-a7bf-d3b4b140288d)
 [![Modrinth](https://img.shields.io/modrinth/dt/mapget?logo=modrinth&label=downloads)](https://modrinth.com/plugin/mapget)
+[![bStats Servers](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fbstats.org%2Fapi%2Fv1%2Fplugins%2F36027%2Fcharts%2Fservers%2Fdata%2F%3FmaxElements%3D1&query=%24%5B0%5D%5B1%5D&label=servers&color=blue)](https://bstats.org/plugin/bukkit/mapget/36027)
 
 A simple [Paper](https://papermc.io) plugin that turns any image into Minecraft maps — from a single map to a full multi-map grid.
 
