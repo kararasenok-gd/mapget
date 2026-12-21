@@ -2,6 +2,11 @@
 
 All notable changes to the `mapget` project are documented in this file.
 
+## [1.5.3] - 2026-12-22
+
+### Added
+- Minecraft 26.4.1 support (actually i again changed some numbers in code and build workflow)
+
 ## [1.5.2] - 2026-12-13
 
 ### Added
