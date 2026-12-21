@@ -196,7 +196,7 @@ jobs:
               name: ("mapget v" + $version),
               version_number: $version,
               changelog: $changelog,
-              game_versions: ["26.1", "26.1.1", "26.1.2", "26.2", "26.3", "26.4"],
+              game_versions: ["26.1", "26.1.1", "26.1.2", "26.2", "26.3", "26.4", "26.4.1"],
               loaders: ["paper", "purpur"],
               project_id: $project_id,
               file_parts: ["file_0"],
