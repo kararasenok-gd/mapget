@@ -24,11 +24,11 @@ A simple [Paper](https://papermc.io) plugin that turns any image into Minecraft 
 
 `✅` — supported · `⚠️` — not tested · `❌` — not supported
 
-| Version   | Support        |
-| --------- | -------------- |
-| 1.20.X    | ❌             |
-| 1.21.X    | ⚠️ since 1.3.0 |
-| 26.1–26.4 | ✅             |
+| Version     | Support        |
+| ----------- | -------------- |
+| 1.20.X      | ❌             |
+| 1.21.X      | ⚠️ since 1.3.0 |
+| 26.1–26.4.1 | ✅             |
 
 ## Installation
 
