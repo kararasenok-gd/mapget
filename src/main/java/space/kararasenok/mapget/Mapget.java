@@ -17,7 +17,6 @@ import space.kararasenok.mapget.technical.DatabaseColumn;
 import space.kararasenok.mapget.utils.Database;
 import space.kararasenok.mapget.utils.Maps;
 import space.kararasenok.mapget.utils.Messages;
-import space.kararasenok.mapget.utils.MiniMessage;
 import space.kararasenok.mapget.utils.Updates;
 
 import java.io.File;
