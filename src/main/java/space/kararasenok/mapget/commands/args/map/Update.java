@@ -27,6 +27,18 @@ public class Update implements Argument {
 
     @Override
     public void handler(CommandSender sender, String[] args) {
+        if (args.length >= 2 && args[1].equalsIgnoreCase("msg")) {
+            if (!(sender instanceof Player player)) {
+                plugin.messages().send(sender, "global.player-only");
+                return;
+            }
+
+            boolean enabled = plugin.toggleJoinUpdateNotifications(player);
+            plugin.messages().send(sender,
+                    enabled ? "commands.update.msg-enabled" : "commands.update.msg-disabled");
+            return;
+        }
+
         if (!sender.hasPermission(PERMS)) {
             plugin.messages().send(sender, "global.no-permission");
             return;

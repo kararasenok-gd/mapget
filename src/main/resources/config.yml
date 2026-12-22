@@ -118,6 +118,10 @@ updates:
   # Default: false
   beta: false
 
+  # Check for plugin updates when someone with mapget.update permission join server and then notify him
+  # Default: true
+  checkOnJoin: true
+
 # --- bStats Metrics ---
 metrics:
   enabled: true

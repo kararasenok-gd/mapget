@@ -5,12 +5,19 @@ import io.papermc.paper.command.brigadier.Commands;
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
 import net.kyori.adventure.text.logger.slf4j.ComponentLogger;
 import org.bukkit.Bukkit;
+import org.bukkit.NamespacedKey;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.plugin.java.JavaPlugin;
+import org.bukkit.persistence.PersistentDataType;
 import space.kararasenok.mapget.commands.handlers.MapHandler;
 import space.kararasenok.mapget.technical.DatabaseColumn;
 import space.kararasenok.mapget.utils.Database;
 import space.kararasenok.mapget.utils.Maps;
 import space.kararasenok.mapget.utils.Messages;
+import space.kararasenok.mapget.utils.MiniMessage;
 import space.kararasenok.mapget.utils.Updates;
 
 import java.io.File;
@@ -30,7 +37,7 @@ import java.util.stream.IntStream;
 import javax.imageio.ImageIO;
 import javax.imageio.spi.IIORegistry;
 
-public final class Mapget extends JavaPlugin {
+public final class Mapget extends JavaPlugin implements Listener {
     private Connection conn;
     private Messages messages;
     private Metrics metrics;
@@ -38,6 +45,18 @@ public final class Mapget extends JavaPlugin {
 
     public Messages messages() {
         return messages;
+    }
+
+    public boolean joinUpdateNotificationsEnabled(Player player) {
+        NamespacedKey key = new NamespacedKey(this, "mg_join_update_notifications");
+        return player.getPersistentDataContainer().getOrDefault(key, PersistentDataType.BYTE, (byte) 1) != 0;
+    }
+
+    public boolean toggleJoinUpdateNotifications(Player player) {
+        boolean enabled = !joinUpdateNotificationsEnabled(player);
+        NamespacedKey key = new NamespacedKey(this, "mg_join_update_notifications");
+        player.getPersistentDataContainer().set(key, PersistentDataType.BYTE, (byte) (enabled ? 1 : 0));
+        return enabled;
     }
 
     @Override
@@ -57,6 +76,8 @@ public final class Mapget extends JavaPlugin {
         // logger.info("Loading plugin...");
         long startTime = Instant.now().toEpochMilli();
         List<Integer> supportedDataVersions = IntStream.rangeClosed(4786, 5141).boxed().toList();
+
+        Bukkit.getPluginManager().registerEvents(this, this);
 
         saveDefaultConfig();
         messages = new Messages(this);
@@ -169,6 +190,25 @@ public final class Mapget extends JavaPlugin {
 
         long enableTime = Instant.now().toEpochMilli() - startTime;
         logger.info("Plugin enabled successfully in {} ms!", enableTime);
+    }
+
+    @EventHandler
+    public void onPlayerJoin(PlayerJoinEvent event) {
+        Player plr = event.getPlayer();
+        
+        if (plr.hasPermission("mapget.update") && getConfig().getBoolean("updates.checkOnJoin", true)
+                && joinUpdateNotificationsEnabled(plr)) {
+            Updates.checkUpdates(this, getConfig().getBoolean("updates.beta", false)).thenAccept(out -> {
+                if (out.hasUpdates()) {
+                    String updateUrlGH = "https://github.com/kararasenok-gd/mapget/releases/tag/v" + out.tag();
+                    String updateUrlMR = "https://modrinth.com/plugin/mapget/version/" + out.tag();
+                    messages().send(plr,
+                            "commands.update.available-join",
+                            "github", updateUrlGH,
+                            "modrinth", updateUrlMR);
+                };
+            });
+        }
     }
 
     private boolean backupDatabase(File database) {

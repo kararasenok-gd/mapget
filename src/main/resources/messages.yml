@@ -283,11 +283,18 @@ commands:
       <gold><b>Permissions:</b></gold>
       mapget.update - Allows checking for updates. Granted to ops only by default
 
+      <aqua>/map update msg</aqua> - Toggle update notifications when joining the server
+
     checking: "<yellow>Checking for updates...</yellow>"
     none: "<blue>You already use latest version!</blue>"
+    msg-enabled: "<green>Join update notifications enabled.</green>\n<blue>ℹ</blue> To disable it run <click:run_command:'/map update msg'><aqua>/map update msg</aqua></click> again"
+    msg-disabled: "<yellow>Join update notifications disabled.</yellow>\n<blue>ℹ</blue> To enable it run <click:run_command:'/map update msg'><aqua>/map update msg</aqua></click> again"
 
     # Shown to players. %github% and %modrinth% - download links for the new version
     available: "<green>Updates available!</green>\nYou can download it here: <aqua><click:open_url:'%github%'>[<white>Git</white><gray>Hub</gray>]</click></aqua> | <aqua><click:open_url:'%modrinth%'>[<green>Mod</green><white>rinth</white>]</click></aqua>"
 
     # Shown to the console, which cannot click. %github% and %modrinth% - download links
     available-console: "<green>Updates available!</green>\nYou can download it here: <aqua>GitHub: %github% | Modrinth: %modrinth%</aqua>"
+
+    # Shown to players on join. %github% and %modrinth% - download links
+    available-join: "<gold>Hi, mapget has an update!</gold>\nDownload the latest version: <aqua><click:open_url:'%github%'>[<white>Git</white><gray>Hub</gray>]</click></aqua> | <aqua><click:open_url:'%modrinth%'>[<green>Mod</green><white>rinth</white>]</click></aqua> <red><click:run_command:'/map update msg'>[Disable this message]</click></red>"
