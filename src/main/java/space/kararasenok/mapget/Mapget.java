@@ -185,7 +185,7 @@ public final class Mapget extends JavaPlugin implements Listener {
                     "Version {} has not been tested. You can continue using the plugin, but be prepared for it to have bugs or not work at all.",
                     serverVersionToDisplay);
             logger.warn(
-                    "If you encounter a problem, please report it here: https://github.com/kararasenok-gd/mapget/issues/");
+                    "In most cases, everything will be fine, but if any issues arise, please report it here: https://github.com/kararasenok-gd/mapget/issues/");
         }
 
         long enableTime = Instant.now().toEpochMilli() - startTime;
