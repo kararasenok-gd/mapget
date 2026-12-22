@@ -48,13 +48,13 @@ public final class Mapget extends JavaPlugin implements Listener {
     }
 
     public boolean joinUpdateNotificationsEnabled(Player player) {
-        NamespacedKey key = new NamespacedKey(this, "mg_join_update_notifications");
+        NamespacedKey key = new NamespacedKey(this, "join_update_notifications");
         return player.getPersistentDataContainer().getOrDefault(key, PersistentDataType.BYTE, (byte) 1) != 0;
     }
 
     public boolean toggleJoinUpdateNotifications(Player player) {
         boolean enabled = !joinUpdateNotificationsEnabled(player);
-        NamespacedKey key = new NamespacedKey(this, "mg_join_update_notifications");
+        NamespacedKey key = new NamespacedKey(this, "join_update_notifications");
         player.getPersistentDataContainer().set(key, PersistentDataType.BYTE, (byte) (enabled ? 1 : 0));
         return enabled;
     }
