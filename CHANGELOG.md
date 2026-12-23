@@ -2,6 +2,15 @@
 
 All notable changes to the `mapget` project are documented in this file.
 
+## [1.6.0] - 2026-12-13
+
+### Added
+- Configurable per-player cooldown for `/map get` requests, with a bypass permission.
+- Notification to everyone with `mapget.update` permission about new updates
+
+### Changed
+- `Not tested` message in logs
+
 ## [1.5.3] - 2026-12-22
 
 ### Added
