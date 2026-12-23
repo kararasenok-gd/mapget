@@ -20,6 +20,7 @@ import java.net.http.HttpResponse;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -28,6 +29,10 @@ public class Updates {
     // Yeah, I'm too lazy to do something new. And why if I did it before?
 
     private static final String repository = "kararasenok-gd/mapget";
+    private static final long CACHE_TTL_MILLIS = 60 * 60 * 1000L;
+    private static final ConcurrentHashMap<Boolean, CachedCheck> updateChecks = new ConcurrentHashMap<>();
+
+    private record CachedCheck(CompletableFuture<UpdateResponse> result, long expiresAt) {}
 
     private static boolean isOutdated(String current, String latest, boolean useBeta) {
         Pattern p = Pattern.compile("^v?(\\d+(?:\\.\\d+)*)(?:-beta\\.?(\\d+))?$");
@@ -66,6 +71,22 @@ public class Updates {
     }
 
     public static CompletableFuture<UpdateResponse> checkUpdates(Mapget plugin, boolean useBeta) {
+        long now = System.currentTimeMillis();
+        CachedCheck cached = updateChecks.get(useBeta);
+        if (cached != null && now < cached.expiresAt()) return cached.result();
+
+        synchronized (updateChecks) {
+            now = System.currentTimeMillis();
+            cached = updateChecks.get(useBeta);
+            if (cached != null && now < cached.expiresAt()) return cached.result();
+
+            CompletableFuture<UpdateResponse> result = fetchUpdates(plugin, useBeta);
+            updateChecks.put(useBeta, new CachedCheck(result, now + CACHE_TTL_MILLIS));
+            return result;
+        }
+    }
+
+    private static CompletableFuture<UpdateResponse> fetchUpdates(Mapget plugin, boolean useBeta) {
         String version = plugin.getDescription().getVersion();
 
         return CompletableFuture.supplyAsync(() -> {
